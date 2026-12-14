@@ -79,7 +79,89 @@ type ScrapedTool = {
   source_list: string;
   status: "pending";
   github_stars: number;
+  language?: string | null;
+  license?: string | null;
 };
+
+const JUNK_REPO_REGEX =
+  /\b(awesome[-_\s]|curated\s+list|interview|roadmap|cheatsheet|cheat\s+sheet|tutorial|course|dotfiles|study[-_\s]notes|handbook|papers?\s+list|reading\s+list)\b/i;
+
+function inferCategoryFromTopics(topics: string[], desc: string): string {
+  const hay = `${topics.join(" ")} ${desc}`.toLowerCase();
+  if (/\b(self-?hosted|homelab|docker|proxy|vpn|nas|backup)\b/.test(hay)) return "Self-Hosting & Infrastructure";
+  if (/\b(llm|ai|agent|rag|mcp|machine-learning|whisper|ollama)\b/.test(hay)) return "AI & Machine Learning";
+  if (/\b(analytics|monitoring|observability|metrics|logging|dashboard)\b/.test(hay)) return "Analytics & Search";
+  if (/\b(security|auth|sso|password|encryption|vault|firewall)\b/.test(hay)) return "Security & Privacy";
+  if (/\b(database|sql|postgres|sqlite|redis|orm)\b/.test(hay)) return "Databases";
+  if (/\b(cms|blog|wiki|notes|markdown|knowledge|docs)\b/.test(hay)) return "Content Management";
+  if (/\b(cli|terminal|tui|shell|devtools|ide|editor|git|api)\b/.test(hay)) return "Developer Tools";
+  return "Developer Tools";
+}
+
+async function fetchGitHubTrendingTools(): Promise<ScrapedTool[]> {
+  const token = process.env.GITHUB_TOKEN?.trim() || null;
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "CloudRainScraper/1.0",
+  };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const daysAgo = (d: number) => new Date(Date.now() - d * 86400_000).toISOString().slice(0, 10);
+  const queries = [
+    `created:>${daysAgo(45)} stars:>=150 archived:false is:public`,
+    `topic:self-hosted created:>${daysAgo(90)} stars:>=60 archived:false is:public`,
+  ];
+
+  const collected: ScrapedTool[] = [];
+  const seenRepo = new Set<string>();
+
+  for (const q of queries) {
+    const apiUrl = `https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=stars&order=desc&per_page=60`;
+    const res = await fetch(apiUrl, { headers });
+    if (!res.ok) {
+      console.warn(`  ⚠️ GitHub Search HTTP ${res.status} for query "${q}"`);
+      continue;
+    }
+    const json = (await res.json()) as { items?: any[] };
+    for (const repo of json.items || []) {
+      const fullName = String(repo?.full_name || "").toLowerCase();
+      if (!fullName || seenRepo.has(fullName)) continue;
+      seenRepo.add(fullName);
+
+      const rawName = String(repo?.name || "").trim();
+      const desc = String(repo?.description || "").trim();
+      const spdx = repo?.license?.spdx_id && repo.license.spdx_id !== "NOASSERTION" ? String(repo.license.spdx_id) : null;
+      if (!rawName || desc.length < 20 || !spdx) continue;
+      if (JUNK_REPO_REGEX.test(`${rawName} ${desc}`)) continue;
+
+      const slug = toSlug(rawName);
+      if (!slug) continue;
+
+      const ghUrl = String(repo.html_url || "").trim();
+      const homepage = typeof repo.homepage === "string" && /^https?:\/\//i.test(repo.homepage.trim())
+        ? repo.homepage.trim()
+        : ghUrl;
+      const topics = Array.isArray(repo.topics) ? repo.topics.map(String) : [];
+
+      collected.push({
+        name: rawName,
+        slug,
+        description: desc.slice(0, 500),
+        url: homepage,
+        github_url: ghUrl,
+        category: inferCategoryFromTopics(topics, desc),
+        source_list: "github-trending",
+        status: "pending",
+        github_stars: Number(repo.stargazers_count || 0),
+        language: repo.language ? String(repo.language) : null,
+        license: spdx,
+      });
+    }
+  }
+
+  return collected;
+}
 
 function getOptionValue(name: string): string | null {
   const prefix = `${name}=`;
@@ -220,15 +302,18 @@ async function main() {
   }
 
   const dryRun = process.argv.includes("--dry-run");
-  const sourceFilter = getOptionValue("--source");
+  const sourceFilter = getOptionValue("--source") || "all";
 
+  const includeGitHubTrending = sourceFilter === "all" || sourceFilter === "github-trending";
   const activeSources =
-    sourceFilter && sourceFilter !== "all"
-      ? SOURCES.filter((s) => s.key === sourceFilter)
-      : SOURCES;
+    sourceFilter === "all"
+      ? SOURCES
+      : sourceFilter === "github-trending"
+      ? []
+      : SOURCES.filter((s) => s.key === sourceFilter);
 
-  if (activeSources.length === 0) {
-    throw new Error(`Unknown --source="${sourceFilter}". Use: awesome-selfhosted, free-for-dev, awesome-cli-apps, or all`);
+  if (activeSources.length === 0 && !includeGitHubTrending) {
+    throw new Error(`Unknown --source="${sourceFilter}". Use: all, github-trending, awesome-selfhosted, free-for-dev, or awesome-cli-apps`);
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
@@ -292,6 +377,35 @@ async function main() {
     }
 
     console.log(`  • ${source.key}: parsed ${parsed.length}, brand-new: ${addedForSource}`);
+  }
+
+  if (includeGitHubTrending) {
+    console.log("📥 Fetching github-trending (newly created open-source repos)...");
+    const ghParsed = await fetchGitHubTrendingTools();
+    let addedGh = 0;
+    for (const item of ghParsed) {
+      const normUrl = normalizeUrl(item.url);
+      const normGh = normalizeUrl(item.github_url);
+      const normName = item.name.toLowerCase().trim();
+
+      if (
+        existingSlugs.has(item.slug) ||
+        existingNames.has(normName) ||
+        (normUrl && existingUrls.has(normUrl)) ||
+        (normGh && existingGhUrls.has(normGh))
+      ) {
+        continue;
+      }
+
+      existingSlugs.add(item.slug);
+      existingNames.add(normName);
+      if (normUrl) existingUrls.add(normUrl);
+      if (normGh) existingGhUrls.add(normGh);
+
+      newTools.push(item);
+      addedGh++;
+    }
+    console.log(`  • github-trending: fetched ${ghParsed.length}, brand-new: ${addedGh}`);
   }
 
   console.log(`\n🆕 Total brand-new tools to insert: ${newTools.length}`);

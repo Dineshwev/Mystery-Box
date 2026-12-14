@@ -62,10 +62,10 @@ export default function ContactPage() {
       />
       <ContactPageClient />
 
-      <section className="mx-auto mt-8 max-w-5xl rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-        <p className="text-xs uppercase tracking-[0.25em] text-white/45">Public contact routes</p>
-        <h2 className="mt-2 text-xl text-white">Reach The Cloud Rain outside the form</h2>
-        <p className="mt-3 max-w-3xl text-sm leading-7 text-white/65">
+      <section className="mx-auto mt-10 max-w-5xl border-t border-white/10 pt-8">
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/45">Public contact routes</p>
+        <h2 className="mt-2 font-display text-xl font-bold text-[#eceef2]">Reach The Cloud Rain outside the form</h2>
+        <p className="mt-3 max-w-3xl text-[15px] leading-7 text-[#c2c6d0]">
           If you prefer public profile-based contact, you can also reach the project through GitHub and X. These links help users, collaborators, and search engines connect the platform to its active public identity.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
@@ -73,7 +73,7 @@ export default function ContactPage() {
             href="https://github.com/dineshwev"
             target="_blank"
             rel="noreferrer"
-            className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/90 transition hover:border-white/35 hover:bg-white/[0.05]"
+            className="rounded-lg border border-white/15 bg-[#18191c] px-4 py-2 text-sm text-[#eceef2] transition hover:border-white/30"
           >
             GitHub: @dineshwev
           </a>
@@ -81,34 +81,34 @@ export default function ContactPage() {
             href="https://x.com/Dineshwev"
             target="_blank"
             rel="noreferrer"
-            className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/90 transition hover:border-white/35 hover:bg-white/[0.05]"
+            className="rounded-lg border border-white/15 bg-[#18191c] px-4 py-2 text-sm text-[#eceef2] transition hover:border-white/30"
           >
             X: @Dineshwev
           </a>
           <a
             href="mailto:dineshwev.tcr@gmail.com"
-            className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-sm font-semibold text-cyan-400 transition hover:bg-cyan-400/20"
+            className="rounded-lg border border-sky-400/25 bg-sky-400/10 px-4 py-2 text-sm font-medium text-sky-300 transition hover:bg-sky-400/15"
           >
             Email: dineshwev.tcr@gmail.com
           </a>
         </div>
       </section>
 
-      <section className="mx-auto mt-8 max-w-5xl rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-        <p className="text-xs uppercase tracking-[0.25em] text-white/45">Explore</p>
-        <h2 className="mt-2 text-xl text-white">Popular developer search pages</h2>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <Link href="/best-free-developer-tools" className="rounded-full bg-emerald-300 px-4 py-2 text-sm font-semibold text-slate-900">
+      <section className="mx-auto mt-10 max-w-5xl border-t border-white/10 pt-8">
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/45">Explore</p>
+        <h2 className="mt-2 font-display text-xl font-bold text-[#eceef2]">Popular developer search pages</h2>
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          <Link href="/vs" className="rounded-lg bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-300">
             Developer Tool Comparisons
           </Link>
-          <Link href="/open-source-software" className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/90">
+          <Link href="/alternatives" className="rounded-lg border border-white/15 bg-[#18191c] px-4 py-2 text-xs font-medium text-[#eceef2] transition hover:border-white/30">
             Open Source Alternatives
           </Link>
-          <Link href="/hidden-tools" className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/90">
+          <Link href="/hidden-tools" className="rounded-lg border border-white/15 bg-[#18191c] px-4 py-2 text-xs font-medium text-[#eceef2] transition hover:border-white/30">
             Developer Utilities
           </Link>
-          <Link href="/free-tools" className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/90">
-            No-Cost Resources
+          <Link href="/free-tools" className="rounded-lg border border-white/15 bg-[#18191c] px-4 py-2 text-xs font-medium text-[#eceef2] transition hover:border-white/30">
+            Browse All Tools
           </Link>
         </div>
       </section>

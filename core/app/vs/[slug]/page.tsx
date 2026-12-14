@@ -41,7 +41,90 @@ type ToolLink = {
   license?: string | null;
   language?: string | null;
   github_last_commit?: string | null;
+  deployment_info?: any;
+  pricing_info?: any;
+  key_features?: string[];
+  pros?: string[];
+  cons?: string[];
+  best_for?: string[];
+  not_for?: string[];
 };
+
+function toCleanStringList(val: unknown): string[] {
+  if (!Array.isArray(val)) return [];
+  const out: string[] = [];
+  for (const item of val) {
+    if (typeof item === "string") {
+      const s = item.replace(/\s+/g, " ").trim();
+      if (s) out.push(s);
+    } else if (item && typeof item === "object") {
+      const text = (item as any).title || (item as any).name || (item as any).text || (item as any).description;
+      if (typeof text === "string" && text.trim()) out.push(text.replace(/\s+/g, " ").trim());
+    }
+  }
+  return out;
+}
+
+const COMMERCIAL_SAAS_SPECS: Record<string, {
+  description: string;
+  url: string;
+  isAffiliate?: boolean;
+  deployment: string;
+  pricing: string;
+  pros: string[];
+  cons: string[];
+  best_for: string[];
+  not_for: string[];
+}> = {
+  "page-pulse": {
+    description:
+      "Lightweight (<3 KB) GA4 alternative with automatic CTA click tracking, click/scroll heatmaps, AI page scoring, and unlimited traffic per tracked page.",
+    url: "https://getpagepulse.io/?red=theclo",
+    isAffiliate: true,
+    deployment: "Managed SaaS (<3 KB script)",
+    pricing: "Free ($0/mo, 1 page, unlimited traffic); Starter $29/mo, Growth $79/mo (heatmaps).",
+    pros: [
+      "Automatic button and CTA click tracking with zero custom event code",
+      "Built-in click & scroll heatmaps plus AI page scoring and optimization tips",
+      "Unlimited traffic per tracked page — including the $0/month Free tier",
+    ],
+    cons: [
+      "Closed-source managed SaaS — cannot be self-hosted on your own database",
+      "Plans are capped by tracked page count rather than unlimited domains",
+    ],
+    best_for: [
+      "Founders and marketers optimizing high-converting landing pages without server setup",
+      "Teams wanting analytics + heatmaps + AI insights in a single <3 KB script",
+    ],
+    not_for: [
+      "Developers who require self-hosted SQL ownership across dozens of sites",
+    ],
+  },
+};
+
+function getDeployLabel(info: any, isMatched: boolean, commercialSpec?: { deployment: string } | null): string {
+  if (!isMatched) return commercialSpec?.deployment || "Managed SaaS";
+  if (!info || typeof info !== "object") return "Self-Hosted";
+  const hasDocker = Boolean(info.docker || info.docker_compose);
+  const hasCloud = Boolean(info.cloud_version);
+  if (hasDocker && hasCloud) return "Docker · Cloud";
+  if (hasDocker) return "Docker";
+  if (info.kubernetes || info.helm) return "K8s / Self-Hosted";
+  if (hasCloud && info.self_hosted === false) return "Cloud";
+  return "Self-Hosted";
+}
+
+function getPricingLabel(info: any, isMatched: boolean, commercialSpec?: { pricing: string } | null): string {
+  if (!isMatched) return commercialSpec?.pricing || "Commercial SaaS (paid plans)";
+  if (typeof info === "string" && info.trim()) return info.trim().slice(0, 110);
+  if (info && typeof info === "object") {
+    const summary = info.summary || info.model || info.free_tier || info.paid_plans;
+    if (typeof summary === "string" && summary.trim()) return summary.trim().slice(0, 110);
+    if (info.open_source_free && info.cloud_paid) return "Free self-hosted · Paid cloud";
+    if (info.open_source_free) return "Free & open source";
+  }
+  return "Free & open source (self-hosted)";
+}
 
 async function getComparisonBySlug(slug: string): Promise<Comparison | null> {
   try {
@@ -73,7 +156,7 @@ async function getToolLinks(toolA: string, toolB: string): Promise<ToolLink[]> {
     // 1. Fetch matching open_source_tools with real verified metrics
     const { data: openTools } = await supabase
       .from("open_source_tools")
-      .select("slug, name, description, url, logo_url, github_stars, github_forks, license, language, github_last_commit")
+      .select("slug, name, description, url, logo_url, github_stars, github_forks, license, language, github_last_commit, deployment_info, pricing_info, key_features, pros, cons, best_for, not_for")
       .or(
         `slug.ilike.${normA},slug.ilike.${normB},slug.ilike.${compactA},slug.ilike.${compactB},name.ilike.${toolA.trim()},name.ilike.${toolB.trim()}`
       );
@@ -95,6 +178,13 @@ async function getToolLinks(toolA: string, toolB: string): Promise<ToolLink[]> {
             license: t.license ? String(t.license) : null,
             language: t.language ? String(t.language) : null,
             github_last_commit: t.github_last_commit ? String(t.github_last_commit) : null,
+            deployment_info: (t as any).deployment_info || null,
+            pricing_info: (t as any).pricing_info || null,
+            key_features: toCleanStringList((t as any).key_features),
+            pros: toCleanStringList((t as any).pros),
+            cons: toCleanStringList((t as any).cons),
+            best_for: toCleanStringList((t as any).best_for),
+            not_for: toCleanStringList((t as any).not_for),
           });
         }
       }
@@ -594,30 +684,61 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
       title: String(a.title || ""),
     }));
 
+  const cleanFaqIntro = (() => {
+    const raw = verdictSnippet.replace(/\.{3}$/, "").trim();
+    if (!raw || verdictSnippet.endsWith("...")) {
+      return `${toolA} and ${toolB} solve the same core problem with different trade-offs in licensing, architecture, and hosting.`;
+    }
+    return raw.endsWith(".") ? raw : `${raw}.`;
+  })();
+
   const fallbackFaqs = [
     {
-      q: `What are the key architectural differences between ${toolA} and ${toolB}?`,
-      a: `${toolA} and ${toolB} take different approaches to runtime performance, deployment complexity, and hosting. ${verdictSnippet}`
+      q: `Which is better, ${toolA} or ${toolB}?`,
+      a: `${cleanFaqIntro} Choose ${toolA} if you prioritize open-source control and self-hosting; choose ${toolB} if its ecosystem, governance, or managed hosting model fits your team better.`
     },
     {
-      q: `Is ${toolA} good for startups and small engineering teams compared to ${toolB}?`,
-      a: `Yes, for teams that want zero per-seat licensing, full data ownership, and self-hosted privacy, ${toolA} eliminates proprietary subscription lock-in. ${toolB} may suit organizations that require vendor-managed hosting SLAs without maintaining their own servers.`
+      q: `Can I migrate between ${toolA} and ${toolB}?`,
+      a: `Yes — most teams migrate between ${toolA} and ${toolB} by exporting standard project data, databases, or API payloads and testing in a staging container first. See the migration breakdown above for exact compatibility notes.`
     },
     {
-      q: `Can I self-host ${toolA} using Docker?`,
-      a: `Most verified open-source developer tools, including ${toolA}, offer simple production deployment via Docker containers and docker-compose. Review our self-hosting and architecture breakdown above for setup guidance.`
+      q: `Is ${toolA} free and open source?`,
+      a: `Self-hosting ${toolA} is free under its open-source license (you only pay for your own server or VPS, typically $5–$20/month). Optional managed cloud or enterprise support plans may cost extra depending on the vendor.`
     },
     {
-      q: `How does ${toolA} compare in development flexibility against ${toolB}?`,
-      a: `Open-source alternatives like ${toolA} offer deeper code-level flexibility, custom plugin support, direct database connectivity, and unmetered API calls, whereas proprietary tools like ${toolB} typically restrict customization behind higher enterprise pricing tiers.`
+      q: `Can I self-host ${toolA} or ${toolB} using Docker?`,
+      a: `Yes — open-source tools in this comparison ship official Docker images and docker-compose setups for fast deployment on any Linux VPS or homelab server.`
     }
   ];
 
-  const cleanedMarkdown = cleanToolMarkdownContent(comparison.content);
+  const cleanedMarkdown = cleanToolMarkdownContent(comparison.content)
+    .replace(/&amp;/g, "&")
+    .replace(/\*{1,2}`\*{1,2}\s*([^`*\n]+?)\s*\*{1,2}`\*{1,2}/g, "`$1`")
+    .replace(/\*`([^`\n]+)`\*/g, "`$1`");
   const comparisonWordCount = cleanedMarkdown.trim().split(/\s+/).filter(Boolean).length;
 
+  // Extract a distinct executive intro summary (never duplicating "Choose X if..." verdict cards)
+  const extractExecutiveSummary = (md: string): string | null => {
+    const leadParas = md
+      .replace(/^#{1,2}\s+.+\r?\n/m, "")
+      .split(/\r?\n\s*\r?\n/)
+      .map((p) => p.trim())
+      .filter(
+        (p) =>
+          p &&
+          !/^#{1,6}\s/.test(p) &&
+          !p.startsWith("|") &&
+          !/^[-*+]\s/.test(p) &&
+          !/^(?:\*\*)?Choose\s+/i.test(p)
+      )
+      .map((p) => stripMarkdown(p))
+      .filter((p) => p.length > 55 && !/^Choose\s+/i.test(p));
+    return leadParas.length > 0 ? leadParas[0] : null;
+  };
+  const executiveSummary = extractExecutiveSummary(cleanedMarkdown);
+
   // Extract tool-specific FAQs from "## Frequently Asked Questions" if present,
-  // and remove the raw section from body markdown so it isn't rendered twice.
+  // and remove redundant sections already rendered by structured components above.
   const faqSectionMatch = cleanedMarkdown.match(
     /\n##\s+Frequently Asked Questions[^\n]*\n([\s\S]*?)(?=\n##\s+|$)/i
   );
@@ -634,10 +755,29 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
     }
   }
   const comparisonFaqs = extractedFaqs.length >= 2 ? extractedFaqs : fallbackFaqs;
-  const bodyMarkdown =
+
+  let bodyMarkdown =
     extractedFaqs.length >= 2 && faqSectionMatch
       ? cleanedMarkdown.replace(faqSectionMatch[0], "").trim()
       : cleanedMarkdown;
+
+  // Strip duplicate top-level heading, duplicate intro paragraph, duplicate Quick Verdict, and duplicate Side-by-Side tables
+  bodyMarkdown = bodyMarkdown
+    .replace(/^#{1,2}\s+[^\n]*(?:which should you choose|vs\s+)[^\n]*\r?\n+/i, "")
+    .replace(/(?:^|\n)##\s+Quick Verdict[^\n]*\n[\s\S]*?(?=\n##\s+|$)/gi, "\n")
+    .replace(/(?:^|\n)##\s+Side[\s\-\u2010-\u2015]by[\s\-\u2010-\u2015]Side Comparison[^\n]*\n[\s\S]*?(?=\n##\s+|$)/gi, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  if (executiveSummary) {
+    const firstHeadingIdx = bodyMarkdown.search(/^##\s+/m);
+    if (firstHeadingIdx > 0) {
+      const leadBlock = stripMarkdown(bodyMarkdown.slice(0, firstHeadingIdx));
+      if (leadBlock.includes(executiveSummary.slice(0, 60))) {
+        bodyMarkdown = bodyMarkdown.slice(firstHeadingIdx).trim();
+      }
+    }
+  }
 
   const slugifyHeading = (text: string) =>
     text
@@ -647,14 +787,16 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
       .replace(/^-|-$/g, "");
 
   const tocSections: Array<{ id: string; label: string }> = [];
-  const rawHtml = marked(bodyMarkdown, { async: false, breaks: true }) as string;
+  const rawHtml = (marked(bodyMarkdown, { async: false, breaks: true }) as string)
+    .replace(/&amp;amp;/g, "&amp;");
   const renderedHtml = rawHtml.replace(/<h2>([\s\S]*?)<\/h2>/gi, (_match, inner) => {
-    const plain = String(inner).replace(/<[^>]+>/g, "").trim();
+    const cleanInner = String(inner).replace(/&amp;amp;/g, "&amp;");
+    const plain = cleanInner.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim();
     const id = slugifyHeading(plain);
     if (id && plain && !tocSections.some((s) => s.id === id)) {
       tocSections.push({ id, label: plain });
     }
-    return `<h2 id="${id}" class="scroll-mt-24">${inner}</h2>`;
+    return `<h2 id="${id}" class="scroll-mt-24">${cleanInner}</h2>`;
   });
 
   const comparisonStructuredData = {
@@ -734,15 +876,45 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
       (l.name.toLowerCase() === toolB.toLowerCase() ||
         l.slug.toLowerCase() === toolB.toLowerCase().replace(/[^a-z0-9]+/g, "-"))
   );
-  const logoA = getToolLogoSrc(matchedA?.url, matchedA?.logo_url);
-  const logoB = getToolLogoSrc(matchedB?.url, matchedB?.logo_url);
-  const starsA = typeof matchedA?.github_stars === "number" ? matchedA.github_stars : null;
-  const starsB = typeof matchedB?.github_stars === "number" ? matchedB.github_stars : null;
-  const forksA = typeof matchedA?.github_forks === "number" ? matchedA.github_forks : null;
-  const forksB = typeof matchedB?.github_forks === "number" ? matchedB.github_forks : null;
+  const commercialA = !matchedA ? COMMERCIAL_SAAS_SPECS[toolA.toLowerCase().replace(/[^a-z0-9]+/g, "-")] || null : null;
+  const commercialB = !matchedB ? COMMERCIAL_SAAS_SPECS[toolB.toLowerCase().replace(/[^a-z0-9]+/g, "-")] || null : null;
+  const logoA = getToolLogoSrc(matchedA?.url || commercialA?.url, matchedA?.logo_url);
+  const logoB = getToolLogoSrc(matchedB?.url || commercialB?.url, matchedB?.logo_url);
+  const isGithubA = Boolean(matchedA?.url && matchedA.url.toLowerCase().includes("github.com"));
+  const isGithubB = Boolean(matchedB?.url && matchedB.url.toLowerCase().includes("github.com"));
+  const starsA = typeof matchedA?.github_stars === "number" && matchedA.github_stars > 0 ? matchedA.github_stars : null;
+  const starsB = typeof matchedB?.github_stars === "number" && matchedB.github_stars > 0 ? matchedB.github_stars : null;
+  const forksA = typeof matchedA?.github_forks === "number" && matchedA.github_forks > 0 ? matchedA.github_forks : null;
+  const forksB = typeof matchedB?.github_forks === "number" && matchedB.github_forks > 0 ? matchedB.github_forks : null;
   const commitA = formatCommitFreshness(matchedA?.github_last_commit);
   const commitB = formatCommitFreshness(matchedB?.github_last_commit);
-  const hasSideBySideSpecs = Boolean(matchedA || matchedB);
+  const hasSideBySideSpecs = Boolean(matchedA || matchedB || commercialA || commercialB);
+
+  const cleanDesc = (raw?: string | null, fallback?: string | null): string => {
+    const src = raw || fallback;
+    if (!src) return "Commercial / proprietary platform";
+    const text = stripMarkdown(src);
+    if (text.length <= 240) return text;
+    const trimmed = text.slice(0, 237);
+    const lastSpace = trimmed.lastIndexOf(" ");
+    return `${(lastSpace > 160 ? trimmed.slice(0, lastSpace) : trimmed).replace(/[.,;:\s]+$/, "")}…`;
+  };
+
+  const strengthsA = (matchedA?.pros?.length ? matchedA.pros : matchedA?.key_features?.length ? matchedA.key_features : commercialA?.pros || []).slice(0, 3);
+  const strengthsB = (matchedB?.pros?.length ? matchedB.pros : matchedB?.key_features?.length ? matchedB.key_features : commercialB?.pros || []).slice(0, 3);
+  const consA = (matchedA?.cons?.length ? matchedA.cons : commercialA?.cons || []).slice(0, 2);
+  const consB = (matchedB?.cons?.length ? matchedB.cons : commercialB?.cons || []).slice(0, 2);
+  const bestForA = (matchedA?.best_for?.length ? matchedA.best_for : commercialA?.best_for || []).slice(0, 2);
+  const bestForB = (matchedB?.best_for?.length ? matchedB.best_for : commercialB?.best_for || []).slice(0, 2);
+  const notForA = (matchedA?.not_for?.length ? matchedA.not_for : commercialA?.not_for || []).slice(0, 2);
+  const notForB = (matchedB?.not_for?.length ? matchedB.not_for : commercialB?.not_for || []).slice(0, 2);
+
+  const diffRows = [
+    { label: "Core Strengths", a: strengthsA, b: strengthsB },
+    { label: "Main Trade-Offs", a: consA, b: consB },
+    { label: "Best For", a: bestForA, b: bestForB },
+    { label: "Skip If", a: notForA, b: notForB },
+  ].filter((row) => row.a.length > 0 || row.b.length > 0);
 
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-8">
@@ -756,18 +928,15 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
         { label: `${comparison.tool_a} vs ${comparison.tool_b}` },
       ]} />
 
-      {/* ── Flat, Borderless Editorial Hero ── */}
-      <section className="space-y-3">
+      {/* ── Answer-First Editorial Hero ── */}
+      <section className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sky-300/80">
-              Side-by-Side Comparison
-            </p>
-            <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-[#eceef2] md:text-4xl">
               {comparison.tool_a} vs {comparison.tool_b}
             </h1>
             {comparison.verified_regenerated_at && (
-              <p className="mt-2 text-xs text-white/50">
+              <p className="mt-1.5 text-xs text-white/45">
                 Last reviewed{" "}
                 {new Date(comparison.verified_regenerated_at).toLocaleDateString("en-US", {
                   year: "numeric",
@@ -785,18 +954,67 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
             url={`${siteUrl}/vs/${comparison.slug}`}
           />
         </div>
+
+        {/* Direct Executive Summary before tables */}
+        {executiveSummary && (
+          <p className="text-[15px] sm:text-base leading-7 text-[#c8ccd6]">
+            {executiveSummary}
+          </p>
+        )}
+
+        {/* Compact Jump Pills */}
+        <nav aria-label="On this page" className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+          <a href="#quick-verdict" className="rounded-lg border border-white/10 bg-[#18191c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+            Quick Verdict
+          </a>
+          {hasSideBySideSpecs && (
+            <a href="#spec-matrix" className="rounded-lg border border-white/10 bg-[#18191c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+              Project Matrix
+            </a>
+          )}
+          {diffRows.length > 0 && (
+            <a href="#key-differences" className="rounded-lg border border-white/10 bg-[#18191c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+              Key Differences
+            </a>
+          )}
+          <a href="#full-breakdown" className="rounded-lg border border-white/10 bg-[#18191c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+            Full Breakdown
+          </a>
+          <a href="#comparison-faq" className="rounded-lg border border-white/10 bg-[#18191c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+            FAQ
+          </a>
+        </nav>
       </section>
 
-      {/* ── Immediate Flat Side-by-Side Spec Matrix (Zero Bulging Cards) ── */}
+      {/* ── Answer-First Side-by-Side Quick Verdict ("Choose A if... / Choose B if...") ── */}
+      <div id="quick-verdict" className="scroll-mt-20">
+        <QuickVerdictCard
+          toolA={toolA}
+          toolB={toolB}
+          markdown={cleanedMarkdown}
+          toolLinks={toolLinks}
+        />
+      </div>
+
+      {/* ── Table 1: Project Activity & Stack Matrix ── */}
       {hasSideBySideSpecs && (
-        <section aria-label="Side by side metrics" className="overflow-x-auto border-t border-white/10">
+        <section id="spec-matrix" aria-label="Project activity and stack" className="scroll-mt-20 space-y-3 border-t border-white/10 pt-6">
+          <div>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#eceef2]">
+              Project Activity &amp; Stack: {comparison.tool_a} vs {comparison.tool_b}
+            </h2>
+            <p className="mt-1 text-xs sm:text-sm text-white/50">
+              Verified repository metrics, licensing, deployment model, and pricing side by side.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-white/15">
-                <th className="w-[24%] py-3.5 pr-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/40">
+                <th className="w-[22%] py-3 pr-4 text-xs font-semibold text-white/55">
                   Metric
                 </th>
-                <th className="w-[38%] px-4 py-3.5 font-display text-base font-bold text-white">
+                <th className="w-[39%] px-4 py-3.5 font-display text-base font-bold text-[#eceef2]">
                   <div className="flex items-center gap-2">
                     {logoA && (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -811,7 +1029,7 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
                     <span>{comparison.tool_a}</span>
                   </div>
                 </th>
-                <th className="w-[38%] px-4 py-3.5 font-display text-base font-bold text-white">
+                <th className="w-[39%] px-4 py-3.5 font-display text-base font-bold text-[#eceef2]">
                   <div className="flex items-center gap-2">
                     {logoB && (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -829,33 +1047,29 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.08]">
-              {(matchedA?.description || matchedB?.description) && (
+              {(matchedA?.description || matchedB?.description || commercialA?.description || commercialB?.description) && (
                 <tr>
-                  <td className="py-3.5 pr-4 align-top text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                  <td className="py-3.5 pl-4 pr-4 align-top text-xs font-medium text-white/55">
                     Description
                   </td>
-                  <td className="px-4 py-3.5 align-top text-xs leading-relaxed text-white/75">
-                    {matchedA?.description
-                      ? stripMarkdown(matchedA.description).slice(0, 190)
-                      : "Commercial / proprietary platform"}
+                  <td className="px-4 py-3.5 align-top text-[13px] leading-relaxed text-[#c8ccd6]">
+                    {cleanDesc(matchedA?.description, commercialA?.description)}
                   </td>
-                  <td className="px-4 py-3.5 align-top text-xs leading-relaxed text-white/75">
-                    {matchedB?.description
-                      ? stripMarkdown(matchedB.description).slice(0, 190)
-                      : "Commercial / proprietary platform"}
+                  <td className="px-4 py-3.5 align-top text-[13px] leading-relaxed text-[#c8ccd6]">
+                    {cleanDesc(matchedB?.description, commercialB?.description)}
                   </td>
                 </tr>
               )}
 
               {(starsA !== null || starsB !== null) && (
                 <tr>
-                  <td className="py-3 pr-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                  <td className="py-3 pl-4 pr-4 text-xs font-medium text-white/55">
                     GitHub Stars
                   </td>
                   <td
                     className={`px-4 py-3 font-mono font-semibold ${
-                      starsA !== null && (starsB === null || starsA > starsB)
-                        ? "bg-emerald-500/[0.06] text-white"
+                      starsA !== null && starsB !== null && starsA > starsB
+                        ? "bg-emerald-500/[0.06] text-[#eceef2]"
                         : "text-white/80"
                     }`}
                   >
@@ -867,13 +1081,15 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
                         )}
                       </span>
                     ) : (
-                      <span className="text-white/35">—</span>
+                      <span className="font-sans text-xs font-normal text-white/40">
+                        {matchedA && !isGithubA ? "Not on GitHub" : "—"}
+                      </span>
                     )}
                   </td>
                   <td
                     className={`px-4 py-3 font-mono font-semibold ${
-                      starsB !== null && (starsA === null || starsB > starsA)
-                        ? "bg-emerald-500/[0.06] text-white"
+                      starsB !== null && starsA !== null && starsB > starsA
+                        ? "bg-emerald-500/[0.06] text-[#eceef2]"
                         : "text-white/80"
                     }`}
                   >
@@ -885,7 +1101,9 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
                         )}
                       </span>
                     ) : (
-                      <span className="text-white/35">—</span>
+                      <span className="font-sans text-xs font-normal text-white/40">
+                        {matchedB && !isGithubB ? "Not on GitHub" : "—"}
+                      </span>
                     )}
                   </td>
                 </tr>
@@ -893,13 +1111,13 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
 
               {(forksA !== null || forksB !== null) && (
                 <tr>
-                  <td className="py-3 pr-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                  <td className="py-3 pl-4 pr-4 text-xs font-medium text-white/55">
                     GitHub Forks
                   </td>
                   <td
                     className={`px-4 py-3 font-mono ${
-                      forksA !== null && (forksB === null || forksA > forksB)
-                        ? "bg-emerald-500/[0.06] text-white font-semibold"
+                      forksA !== null && forksB !== null && forksA > forksB
+                        ? "bg-emerald-500/[0.06] text-[#eceef2] font-semibold"
                         : "text-white/75"
                     }`}
                   >
@@ -911,13 +1129,15 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
                         )}
                       </span>
                     ) : (
-                      <span className="text-white/35">—</span>
+                      <span className="font-sans text-xs font-normal text-white/40">
+                        {matchedA && !isGithubA ? "Not on GitHub" : "—"}
+                      </span>
                     )}
                   </td>
                   <td
                     className={`px-4 py-3 font-mono ${
-                      forksB !== null && (forksA === null || forksB > forksA)
-                        ? "bg-emerald-500/[0.06] text-white font-semibold"
+                      forksB !== null && forksA !== null && forksB > forksA
+                        ? "bg-emerald-500/[0.06] text-[#eceef2] font-semibold"
                         : "text-white/75"
                     }`}
                   >
@@ -929,7 +1149,9 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
                         )}
                       </span>
                     ) : (
-                      <span className="text-white/35">—</span>
+                      <span className="font-sans text-xs font-normal text-white/40">
+                        {matchedB && !isGithubB ? "Not on GitHub" : "—"}
+                      </span>
                     )}
                   </td>
                 </tr>
@@ -937,7 +1159,7 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
 
               {(matchedA?.language || matchedB?.language) && (
                 <tr>
-                  <td className="py-3 pr-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                  <td className="py-3 pl-4 pr-4 text-xs font-medium text-white/55">
                     Language
                   </td>
                   <td className="px-4 py-3 font-mono text-white/85">
@@ -951,14 +1173,14 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
 
               {(commitA || commitB) && (
                 <tr>
-                  <td className="py-3 pr-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                  <td className="py-3 pl-4 pr-4 text-xs font-medium text-white/55">
                     Maintenance
                   </td>
                   <td className="px-4 py-3 text-xs">
                     {commitA ? (
                       <div>
-                        <span className="font-semibold text-white">Active</span>
-                        <p className="text-emerald-300/90">Last activity {commitA}</p>
+                        <span className="font-semibold text-[#eceef2]">Active</span>
+                        <p className="text-emerald-300/85">Last activity {commitA}</p>
                       </div>
                     ) : (
                       <span className="text-white/35">—</span>
@@ -967,8 +1189,8 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
                   <td className="px-4 py-3 text-xs">
                     {commitB ? (
                       <div>
-                        <span className="font-semibold text-white">Active</span>
-                        <p className="text-emerald-300/90">Last activity {commitB}</p>
+                        <span className="font-semibold text-[#eceef2]">Active</span>
+                        <p className="text-emerald-300/85">Last activity {commitB}</p>
                       </div>
                     ) : (
                       <span className="text-white/35">—</span>
@@ -979,7 +1201,7 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
 
               {(matchedA?.license || matchedB?.license) && (
                 <tr>
-                  <td className="py-3 pr-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                  <td className="py-3 pl-4 pr-4 text-xs font-medium text-white/55">
                     License
                   </td>
                   <td className="px-4 py-3 font-mono text-white/85">
@@ -992,7 +1214,35 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
               )}
 
               <tr>
-                <td className="py-3 pr-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                <td className="py-3 pl-4 pr-4 text-xs font-medium text-white/55">
+                  Deployment
+                </td>
+                <td className="px-4 py-3 text-xs text-white/80">
+                  <span className="inline-flex rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px]">
+                    {getDeployLabel(matchedA?.deployment_info, Boolean(matchedA), commercialA)}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-xs text-white/80">
+                  <span className="inline-flex rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px]">
+                    {getDeployLabel(matchedB?.deployment_info, Boolean(matchedB), commercialB)}
+                  </span>
+                </td>
+              </tr>
+
+              <tr>
+                <td className="py-3 pl-4 pr-4 text-xs font-medium text-white/55">
+                  Pricing
+                </td>
+                <td className="px-4 py-3 text-[13px] text-[#c8ccd6]">
+                  {getPricingLabel(matchedA?.pricing_info, Boolean(matchedA), commercialA)}
+                </td>
+                <td className="px-4 py-3 text-[13px] text-[#c8ccd6]">
+                  {getPricingLabel(matchedB?.pricing_info, Boolean(matchedB), commercialB)}
+                </td>
+              </tr>
+
+              <tr>
+                <td className="py-3 pl-4 pr-4 text-xs font-medium text-white/55">
                   Links
                 </td>
                 <td className="px-4 py-3 text-xs">
@@ -1015,6 +1265,16 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
                         className="text-white/75 underline underline-offset-2 hover:text-white"
                       >
                         Official site ↗
+                      </a>
+                    )}
+                    {commercialA && (
+                      <a
+                        href={commercialA.url}
+                        target="_blank"
+                        rel={commercialA.isAffiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+                        className="font-medium text-sky-300 underline underline-offset-2 hover:text-sky-200"
+                      >
+                        Try {comparison.tool_a} Free ↗
                       </a>
                     )}
                   </div>
@@ -1041,36 +1301,132 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
                         Official site ↗
                       </a>
                     )}
+                    {commercialB && (
+                      <a
+                        href={commercialB.url}
+                        target="_blank"
+                        rel={commercialB.isAffiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+                        className="font-medium text-sky-300 underline underline-offset-2 hover:text-sky-200"
+                      >
+                        Try {comparison.tool_b} Free ↗
+                      </a>
+                    )}
                   </div>
                 </td>
               </tr>
             </tbody>
           </table>
+          </div>
         </section>
       )}
 
-      {/* ── Flat Quick Verdict (No Bulging Boxes) ── */}
-      <QuickVerdictCard
-        toolA={toolA}
-        toolB={toolB}
-        markdown={cleanedMarkdown}
-        toolLinks={toolLinks}
-      />
+      {/* ── Table 2: How Tool A and Tool B Differ ── */}
+      {diffRows.length > 0 && (
+        <section id="key-differences" aria-label="How these tools differ" className="scroll-mt-20 space-y-3 border-t border-white/10 pt-6">
+          <div>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+              How {comparison.tool_a} and {comparison.tool_b} Differ
+            </h2>
+            <p className="mt-1 text-xs text-white/50">
+              Strengths, trade-offs, and ideal team fit at a glance.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-white/15">
+                  <th className="w-[22%] py-3 pr-3 text-xs font-semibold text-white/55">
+                    Dimension
+                  </th>
+                  <th className="w-[39%] px-4 py-3 font-display text-sm font-bold text-[#eceef2]">
+                    {comparison.tool_a}
+                  </th>
+                  <th className="w-[39%] px-4 py-3 font-display text-sm font-bold text-[#eceef2]">
+                    {comparison.tool_b}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.08]">
+                {diffRows.map((row) => (
+                  <tr key={row.label} className="align-top transition-colors hover:bg-white/[0.02]">
+                    <td className="py-3.5 pr-3 text-xs font-semibold text-white/60">
+                      {row.label}
+                    </td>
+                    <td className="px-4 py-3.5 text-xs leading-relaxed text-white/75">
+                      {row.a.length > 0 ? (
+                        <ul className="space-y-1.5 list-disc pl-4 marker:text-white/30">
+                          {row.a.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <span className="text-white/35">See full breakdown below</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3.5 text-xs leading-relaxed text-white/75">
+                      {row.b.length > 0 ? (
+                        <ul className="space-y-1.5 list-disc pl-4 marker:text-white/30">
+                          {row.b.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <span className="text-white/35">See full breakdown below</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* ── Clean Inline Sponsored / Advertise Slot ── */}
+      <div className="space-y-1.5">
+        <Link
+          href="/sponsor"
+          className="group flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#18191c] px-4 py-3.5 transition hover:border-white/25"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-400/25 bg-sky-400/10 font-mono text-xs font-bold text-sky-300">
+              CR
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-white group-hover:text-sky-300 transition-colors">
+                  Feature your open-source tool or VPS here
+                </span>
+                <span className="rounded border border-white/15 bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/50">
+                  Sponsored
+                </span>
+              </div>
+              <p className="text-xs text-white/55 truncate">
+                Reach developers comparing {comparison.tool_a} vs {comparison.tool_b} and self-hosted stacks.
+              </p>
+            </div>
+          </div>
+          <span className="text-xs font-semibold text-sky-300 group-hover:translate-x-0.5 transition-transform">
+            View Sponsorships →
+          </span>
+        </Link>
+        <div className="flex justify-end">
+          <Link href="/sponsor" className="text-[11px] text-white/40 hover:text-white/70 transition-colors">
+            Advertise on The Cloud Rain
+          </Link>
+        </div>
+      </div>
 
       {/* ── Flat Editorial Comparison Body ── */}
-      <section className="border-t border-white/10 pt-6">
+      <section id="full-breakdown" className="scroll-mt-20 border-t border-white/10 pt-6">
         <div
-          className="prose prose-invert max-w-none
+          className="prose prose-invert max-w-none text-[15px] sm:text-base
             prose-headings:font-display
-            prose-h2:text-xl sm:prose-h2:text-2xl prose-h2:text-white prose-h2:mt-8 prose-h2:mb-3
-            prose-h3:text-lg prose-h3:text-white/90 prose-h3:mt-5 prose-h3:mb-2
-            prose-p:text-white/70 prose-p:leading-7
-            prose-li:text-white/70
+            prose-h2:text-xl sm:prose-h2:text-2xl prose-h2:text-[#eceef2] prose-h2:mt-8 prose-h2:mb-3
+            prose-h3:text-lg prose-h3:text-[#eceef2]/90 prose-h3:mt-5 prose-h3:mb-2
             prose-table:text-xs sm:prose-table:text-sm
-            prose-th:text-white prose-th:border-b prose-th:border-white/15 prose-th:py-2.5 prose-th:px-3
-            prose-td:text-white/75 prose-td:py-2.5 prose-td:px-3 prose-td:border-b prose-td:border-white/[0.08]
-            prose-strong:text-white
-            prose-code:text-sky-300 prose-code:bg-white/[0.06] prose-code:px-1 prose-code:rounded"
+            prose-th:text-[#eceef2] prose-th:border-b prose-th:border-white/15 prose-th:py-2.5 prose-th:px-3
+            prose-td:text-[#c8ccd6] prose-td:py-2.5 prose-td:px-3 prose-td:border-b prose-td:border-white/[0.08]"
           dangerouslySetInnerHTML={{
             __html: renderedHtml,
           }}

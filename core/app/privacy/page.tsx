@@ -36,23 +36,23 @@ const privacySchema = {
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-10 px-6 py-20">
+    <div className="mx-auto max-w-4xl space-y-10 px-4 py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(privacySchema) }} />
 
       <div className="space-y-4">
-        <p className="text-xs uppercase tracking-[0.35em] text-cyan-200/80">Privacy Policy</p>
-        <h1 className="font-display text-4xl font-bold text-white md:text-5xl">Privacy and Data Handling</h1>
-        <p className="max-w-3xl text-white/70 leading-relaxed text-lg">
+        <p className="text-xs uppercase tracking-[0.35em] text-sky-300/80">Privacy Policy</p>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-[#eceef2] md:text-4xl">Privacy and Data Handling</h1>
+        <p className="max-w-3xl text-[#c2c6d0] leading-relaxed text-lg">
           Last updated: {new Date().toLocaleDateString()}. This page explains what data we collect, why we collect it, how we use it, and what choices you have. We wrote it in plain language so you can understand how privacy works on The Cloud Rain.
         </p>
-        <p className="max-w-3xl text-white/65 leading-relaxed text-sm">
+        <p className="max-w-3xl text-[#c2c6d0] leading-relaxed text-sm">
           This Privacy Policy applies to core site features including account access, moderation workflows, contact messages, analytics, and resource discovery pages. It is designed to be readable for visitors while still meeting practical legal and compliance expectations.
         </p>
       </div>
 
-      <div className="space-y-8 text-white/70 leading-relaxed">
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">1. Information We Collect</h2>
+      <div className="space-y-8 text-[#c2c6d0] leading-relaxed">
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">1. Information We Collect</h2>
           <p className="text-sm leading-relaxed">
             When you visit the site, we collect basic technical data such as IP address, browser type, device details, language, referral pages, and usage patterns. This helps us run the platform safely, improve performance, and understand what features are useful.
           </p>
@@ -64,8 +64,8 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">2. How We Use Your Information</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">2. How We Use Your Information</h2>
           <p className="text-sm leading-relaxed">
             We use personal information collected via our website for a variety of business purposes, including:
           </p>
@@ -78,15 +78,15 @@ export default function PrivacyPage() {
           </ul>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">3. Cookies and Tracking Technologies</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">3. Cookies and Tracking Technologies</h2>
           <p className="text-sm leading-relaxed">
             We may use cookies and similar tracking technologies (like web beacons and pixels) to access or store information. We use these technologies to analyze trends, administer the website, track users’ movements around the site, and gather demographic information about our user base as a whole. You may choose to disable cookies through your individual browser settings, but doing so may affect your ability to use certain features or functions of our services.
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">4. Third-Party Services</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">4. Third-Party Services</h2>
           <p className="text-sm leading-relaxed">
             We use trusted providers for hosting, storage, analytics, and support workflows (for example Supabase and Netlify). We share only the data needed for those services to work.
           </p>
@@ -95,8 +95,8 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">5. Legal Bases for Processing</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">5. Legal Bases for Processing</h2>
           <p className="text-sm leading-relaxed">
             Where required by law, we process personal data under one or more legal bases: your consent, performance of a contract, compliance with legal obligations, and our legitimate interests in operating, securing, and improving the platform.
           </p>
@@ -105,8 +105,8 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">6. Your Privacy Rights (GDPR / CCPA)</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">6. Your Privacy Rights (GDPR / CCPA)</h2>
           <p className="text-sm leading-relaxed">
             Depending on where you live, you may have rights to access, correct, delete, restrict, or transfer your personal data. You may also be able to object to certain processing activities.
           </p>
@@ -115,8 +115,8 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">7. Data Retention</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">7. Data Retention</h2>
           <p className="text-sm leading-relaxed">
             We retain personal information only as long as needed for the purposes described in this policy, including platform operation, moderation records, legal compliance, dispute resolution, and enforcement of agreements.
           </p>
@@ -125,15 +125,15 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">8. International Data Transfers</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">8. International Data Transfers</h2>
           <p className="text-sm leading-relaxed">
             Some providers may process data in different countries. Where required, we apply safeguards such as contractual protections and security controls.
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">9. Security Measures</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">9. Security Measures</h2>
           <p className="text-sm leading-relaxed">
             We use access controls, environment-based secrets, and monitoring to protect data. No system is perfect, but we continuously improve security to lower risk.
           </p>
@@ -142,8 +142,8 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">10. Account and Submission Data</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">10. Account and Submission Data</h2>
           <p className="text-sm leading-relaxed">
             If you upload tools, submit listings, or contact us about moderation or legal concerns, we may retain records necessary to process that activity. These records can include timestamps, URLs, submission metadata, communication history, and moderation notes connected to the request.
           </p>
@@ -152,15 +152,15 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">11. Children&apos;s Privacy</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">11. Children&apos;s Privacy</h2>
           <p className="text-sm leading-relaxed">
             Our services are not directed to children under the age required by local law to consent to data processing. If you believe a child has provided personal data without proper authorization, contact us and we will review and remove the information when appropriate.
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">12. Policy Updates</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">12. Policy Updates</h2>
           <p className="text-sm leading-relaxed">
             We may update this policy to reflect legal, technical, or operational changes. Material updates will be published on this page with a revised &quot;Last updated&quot; date.
           </p>
@@ -169,19 +169,19 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">13. Contact Us</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">13. Contact Us</h2>
           <p className="text-sm leading-relaxed">
             If you have questions or comments about this privacy policy, or if you wish to exercise your data protection rights, you can contact our Data Protection Officer at:
           </p>
-          <a href="mailto:support@thecloudrain.org" className="mt-3 inline-block font-semibold text-cyan-300 hover:text-cyan-200 transition">
-            support@thecloudrain.org
+          <a href="mailto:dineshwev.tcr@gmail.com" className="mt-3 inline-block font-semibold text-sky-300 hover:text-sky-200 transition">
+            dineshwev.tcr@gmail.com
           </a>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8">
+        <section className="border-t border-white/10 pt-6">
           <p className="text-xs uppercase tracking-[0.24em] text-white/45">Related legal pages</p>
-          <p className="mt-2 text-sm text-white/65">See the policies connected to privacy, user rights, and platform responsibilities.</p>
+          <p className="mt-2 text-sm text-[#c2c6d0]">See the policies connected to privacy, user rights, and platform responsibilities.</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link href="/terms" className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/90">Terms of Service</Link>
             <Link href="/copyright" className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/90">Copyright Policy</Link>

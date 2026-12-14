@@ -36,23 +36,23 @@ const copyrightSchema = {
 
 export default function CopyrightPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-10 px-6 py-20">
+    <div className="mx-auto max-w-4xl space-y-10 px-4 py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(copyrightSchema) }} />
 
       <div className="space-y-4">
-        <p className="text-xs uppercase tracking-[0.35em] text-cyan-200/80">Copyright</p>
-        <h1 className="font-display text-4xl font-bold text-white md:text-5xl">Copyright policy and ownership</h1>
-        <p className="max-w-3xl text-white/70 leading-relaxed">
+        <p className="text-xs uppercase tracking-[0.35em] text-sky-300/80">Copyright</p>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-[#eceef2] md:text-4xl">Copyright policy and ownership</h1>
+        <p className="max-w-3xl text-[#c2c6d0] leading-relaxed">
           This page explains who owns what, what rights you keep when uploading, and how copyright complaints are handled.
         </p>
-        <p className="max-w-3xl text-white/65 leading-relaxed text-sm">
+        <p className="max-w-3xl text-[#c2c6d0] leading-relaxed text-sm">
           It covers ownership of user submissions, ownership of platform assets, and the relationship between this policy and our DMCA process. The purpose is straightforward: protect original creators while maintaining a transparent resource platform.
         </p>
       </div>
 
-      <div className="space-y-6 text-white/70 leading-relaxed">
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="text-xl font-semibold text-white">Ownership</h2>
+      <div className="space-y-6 text-[#c2c6d0] leading-relaxed">
+        <section className="border-t border-white/10 pt-6">
+          <h2 className="text-xl font-semibold text-[#eceef2]">Ownership</h2>
           <p className="mt-3 text-sm">
             Uploaders keep ownership of their own submissions unless a separate license is stated. By uploading content, you confirm you have rights to share it on this platform.
           </p>
@@ -61,8 +61,8 @@ export default function CopyrightPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="text-xl font-semibold text-white">Scope of rights you grant</h2>
+        <section className="border-t border-white/10 pt-6">
+          <h2 className="text-xl font-semibold text-[#eceef2]">Scope of rights you grant</h2>
           <p className="mt-3 text-sm">
             When you upload content, you give The Cloud Rain a limited, non-exclusive, worldwide license to host, index, and display that content as part of the platform.
           </p>
@@ -74,8 +74,8 @@ export default function CopyrightPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="text-xl font-semibold text-white">Platform content</h2>
+        <section className="border-t border-white/10 pt-6">
+          <h2 className="text-xl font-semibold text-[#eceef2]">Platform content</h2>
           <p className="mt-3 text-sm">
             The site layout, branding, code, copy, and visual components are protected as platform assets. Reuse should follow the applicable license or written permission.
           </p>
@@ -84,8 +84,8 @@ export default function CopyrightPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="text-xl font-semibold text-white">Uploader responsibilities</h2>
+        <section className="border-t border-white/10 pt-6">
+          <h2 className="text-xl font-semibold text-[#eceef2]">Uploader responsibilities</h2>
           <p className="mt-3 text-sm">
             You are responsible for ensuring your uploads do not infringe copyright, trademark, or related rights. You should include accurate attribution and the correct license whenever a third-party license requires it.
           </p>
@@ -94,8 +94,8 @@ export default function CopyrightPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="text-xl font-semibold text-white">Takedown requests</h2>
+        <section className="border-t border-white/10 pt-6">
+          <h2 className="text-xl font-semibold text-[#eceef2]">Takedown requests</h2>
           <p className="mt-3 text-sm">
             If you believe material on the site infringes your copyright, submit a DMCA request with the file URL, proof of ownership, and a signed statement to the contact listed on the DMCA page.
           </p>
@@ -104,8 +104,8 @@ export default function CopyrightPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="text-xl font-semibold text-white">Repeat infringement and enforcement</h2>
+        <section className="border-t border-white/10 pt-6">
+          <h2 className="text-xl font-semibold text-[#eceef2]">Repeat infringement and enforcement</h2>
           <p className="mt-3 text-sm">
             Accounts or submitters who repeatedly violate intellectual property rules may be restricted, suspended, or removed. We may also disable related listings and preserve relevant moderation records for legal review.
           </p>
@@ -114,8 +114,8 @@ export default function CopyrightPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="text-xl font-semibold text-white">Questions and clarifications</h2>
+        <section className="border-t border-white/10 pt-6">
+          <h2 className="text-xl font-semibold text-[#eceef2]">Questions and clarifications</h2>
           <p className="mt-3 text-sm">
             For ownership clarifications, licensing conflicts, or attribution fixes, contact support and include the exact page URL plus evidence of rights ownership. Clear reports help us act faster.
           </p>
@@ -124,8 +124,8 @@ export default function CopyrightPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="text-xl font-semibold text-white">Relationship to license terms</h2>
+        <section className="border-t border-white/10 pt-6">
+          <h2 className="text-xl font-semibold text-[#eceef2]">Relationship to license terms</h2>
           <p className="mt-3 text-sm">
             Copyright protection and license permissions often overlap. A work may remain fully protected by copyright while still being distributed under an open-source or conditional license. That is why this page should be read together with our License Information page.
           </p>
@@ -134,7 +134,7 @@ export default function CopyrightPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
+        <section className="border-t border-white/10 pt-6">
           <p className="text-xs uppercase tracking-[0.24em] text-white/45">Related legal pages</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link href="/dmca" className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/90">DMCA Policy</Link>

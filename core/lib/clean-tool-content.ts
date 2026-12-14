@@ -14,7 +14,7 @@ const GITHUB_STATS_HEADING_REGEX =
   /^#{1,6}\s+(?:GitHub\s+Stats|GitHub\s+Statistics|Repository\s+Stats)\s*$/i;
 
 const DUPLICATE_STRUCTURED_HEADING_REGEX =
-  /^#{1,6}\s+(?:Pros|Cons|Strengths|Trade-offs(?:\s*&\s*Limitations)?|Limitations(?:\s*&\s*Trade-offs)?|Best\s+For|Not\s+Ideal\s+For|Not\s+For|Deployment|Key\s+Features|Integrations|Pricing)\s*$/i;
+  /^#{1,6}\s+(?:Pros|Cons|Strengths(?:\s*&\s*Pros)?|Honest\s+Trade-?Offs|Trade-?offs(?:\s*&\s*Limitations)?|Limitations(?:\s*&\s*Trade-?Offs)?(?:\s*\(Cons\))?|Best\s+For|Not\s+Ideal\s+For|Not\s+For|Skip\s+If|Deployment|Self-?Hosting(?:\s*&\s*Stack)?|Key\s+Features|Key\s+Capabilities|Integrations|Pricing)\s*$/i;
 
 const ANY_MARKDOWN_HEADING_REGEX = /^#{1,6}\s+.+$/;
 

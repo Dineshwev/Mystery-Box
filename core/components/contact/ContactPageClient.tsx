@@ -32,7 +32,7 @@ type NoticeState =
     };
 
 const fieldClassName =
-  "w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none transition focus:border-white/25 focus:bg-white/[0.06] focus:ring-0";
+  "w-full rounded-lg border border-white/10 bg-[#18191c] px-3.5 py-2.5 text-sm text-[#eceef2] placeholder:text-white/35 outline-none transition focus:border-white/25";
 
 export default function ContactPageClient() {
   const [mode, setMode] = useState<ContactMode>("identified");
@@ -104,147 +104,55 @@ export default function ContactPageClient() {
   }
 
   return (
-    <div className="space-y-10 md:space-y-14">
-      {/* Redesigned Header */}
-      <section className="mb-10 pt-4">
-        <p className="text-xs uppercase tracking-[0.3em] text-white/50">Support & Community</p>
-        <h1 className="mt-2 font-display text-4xl text-white">
+    <div className="mx-auto max-w-5xl space-y-10">
+      {/* Simple Editorial Header */}
+      <section className="space-y-3 pt-4">
+        <p className="text-xs font-medium uppercase tracking-[0.22em] text-sky-300/80">Support &amp; Community</p>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-[#eceef2] md:text-4xl">
           Contact Dinesh
         </h1>
-        <p className="mt-3 text-white/60 max-w-2xl text-lg">
-          Reach out with a verified profile or stay anonymous. Identified messages get a private reply, while anonymous queries are shared publicly for the community.
+        <p className="max-w-2xl text-[15px] leading-7 text-[#c2c6d0]">
+          Reach out with a verified profile or stay anonymous. Identified messages get a private reply, while anonymous queries are answered publicly on General Queries.
         </p>
 
-        <div className="mt-6 flex flex-wrap gap-4 items-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(34,197,94,0.16)]" />
+        <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-white/50">
+          <span className="inline-flex items-center gap-2 text-emerald-300">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
             No account required
-          </div>
-          <div className="text-sm text-white/40">
-            Typical response: 24-48 hours
-          </div>
+          </span>
+          <span>·</span>
+          <span>Typical response: 24–48 hours</span>
         </div>
       </section>
 
-      {/* Main Content Grid */}
-      <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.12),transparent_30%),linear-gradient(180deg,rgba(15,15,15,0.98),rgba(8,8,8,0.96))] p-6 md:p-8 lg:p-10">
-        <div className="absolute inset-0 bg-grid-cyber opacity-30" />
-        <div className="relative grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-          <div className="space-y-5">
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="https://github.com/dineshwev"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white/80 transition hover:border-white/20 hover:bg-white/[0.08]"
-              >
-                <Github className="h-4 w-4" />
-                GitHub verified
-              </Link>
-              <Link
-                href="https://github.com/dineshwev"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white/80 transition hover:border-white/20 hover:bg-white/[0.08]"
-              >
-                <Github className="h-4 w-4" />
-                GitHub Profile
-              </Link>
-              <Link
-                href="https://x.com/TheCloudRain_"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white/80 transition hover:border-white/20 hover:bg-white/[0.08]"
-              >
-                <Twitter className="h-4 w-4" />
-                X Contact
-              </Link>
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-black/25 p-4 text-sm leading-7 text-white/65">
-              If you want to collaborate, report an issue, discuss a listing, or verify ownership details, the contact form is the main support route. Public profile links are also available for quick credibility checks and social contact.
-            </div>
-          </div>
-
-          <motion.div
-            className="depth-panel relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-5 shadow-2xl shadow-black/30"
-            initial={{ opacity: 0, scale: 0.96, x: 20 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ duration: 0.55, delay: 0.1 }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent" />
-            <div className="relative space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-black/30 text-white">
-                  <ShieldCheck className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-white">Verified support channel</div>
-                  <div className="text-xs text-white/45">Direct and community-friendly responses</div>
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-white/10 bg-black/30 p-4">
-                  <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-white/40">
-                    <UserRound className="h-4 w-4 text-white/60" />
-                    Dinesh
-                  </div>
-                  <div className="text-sm text-white/75">
-                    Platform owner and primary contact for resource, support, and collaboration inquiries.
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-black/30 p-4">
-                  <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-white/40">
-                    <MessageSquareText className="h-4 w-4 text-white/60" />
-                    Support style
-                  </div>
-                  <div className="text-sm text-white/75">
-                    Identified messages receive private responses. Anonymous notes may be published publicly.
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <motion.section
-        className="grid gap-6 rounded-[2rem] border border-white/10 bg-white/[0.03] p-6 md:p-8 lg:grid-cols-[0.8fr_1.2fr] lg:p-10"
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="space-y-6">
-          <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-white/45">Contact</p>
-            <h2 className="font-display text-3xl font-semibold text-white">Get In Touch</h2>
-            <p className="max-w-md text-sm leading-7 text-white/60">
-              Choose how you want to reach out. The form keeps the experience simple whether you want a private
-              reply or a public answer for the whole community.
+      {/* Clean Flat Two-Column Contact Form */}
+      <section className="grid gap-8 border-t border-white/10 pt-8 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <h2 className="font-display text-xl font-bold text-[#eceef2]">Get In Touch</h2>
+            <p className="max-w-md text-sm leading-6 text-[#c2c6d0]">
+              Choose how you want to reach out — private reply or public community answer.
             </p>
           </div>
 
-          <div className="grid gap-3">
+          <div className="grid gap-2.5">
             <ModeButton
               active={mode === "identified"}
-              title="👤 With Details"
+              title="With Details"
               description="Use your handle or email for a private response."
               onClick={() => setMode("identified")}
             />
             <ModeButton
               active={mode === "anonymous"}
-              title="🕵️ Stay Anonymous"
+              title="Stay Anonymous"
               description="Send a question without sharing your identity."
               onClick={() => setMode("anonymous")}
             />
           </div>
         </div>
 
-        <div className="rounded-[1.75rem] border border-white/10 bg-black/25 p-5 md:p-6">
-          <form className="space-y-5" onSubmit={handleSubmit}>
+        <div>
+          <form className="space-y-4" onSubmit={handleSubmit}>
             {mode === "identified" ? (
               <>
                 <div className="space-y-2">
@@ -327,15 +235,11 @@ export default function ContactPageClient() {
             ) : null}
           </form>
         </div>
-      </motion.section>
+      </section>
 
-      <section className="rounded-[1.75rem] border border-white/10 bg-white/[0.03] px-6 py-5 text-center md:px-8">
-        <p className="mx-auto max-w-3xl text-sm leading-7 text-white/55">
-          Anonymous queries are answered publicly on our General Queries page to help the community. Identified
-          messages receive private responses.
-        </p>
-        <p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-white/45">
-          For faster replies, include the exact page URL, tool name, policy question, or issue you are reporting. Clear context makes moderation, support, and collaboration follow-up much easier.
+      <section className="border-t border-white/10 pt-6">
+        <p className="max-w-3xl text-sm leading-7 text-white/55">
+          Anonymous queries are answered publicly on our General Queries page to help the community. Identified messages receive private responses. For faster replies, include the exact page URL or tool name.
         </p>
       </section>
 
@@ -384,20 +288,18 @@ function ModeButton({
   onClick: () => void;
 }) {
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onClick}
-      className={`text-left rounded-2xl border p-4 transition ${
+      className={`text-left rounded-lg border px-4 py-3 transition ${
         active
-          ? "border-white/20 bg-white/[0.08] shadow-[0_12px_30px_rgba(0,0,0,0.25)]"
-          : "border-white/10 bg-white/[0.03] hover:border-white/15 hover:bg-white/[0.05]"
+          ? "border-sky-400/40 bg-[#18191c]"
+          : "border-white/10 bg-transparent hover:border-white/20"
       }`}
-      whileHover={{ y: -2 }}
-      whileTap={{ scale: 0.98 }}
     >
-      <div className="text-sm font-semibold text-white">{title}</div>
-      <div className="mt-1 text-sm leading-6 text-white/55">{description}</div>
-    </motion.button>
+      <div className="text-sm font-medium text-[#eceef2]">{title}</div>
+      <div className="mt-0.5 text-xs leading-5 text-white/55">{description}</div>
+    </button>
   );
 }
 
@@ -414,7 +316,7 @@ function SubmitButton({
     <button
       type="submit"
       disabled={loading}
-      className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-white via-zinc-200 to-zinc-300 px-5 py-3.5 text-sm font-semibold text-black transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
+      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-300 disabled:cursor-not-allowed disabled:opacity-70"
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Icon className="h-4 w-4" />}
       {label}

@@ -7,7 +7,7 @@ import { cleanSeoDescription, cleanSeoTitle, isValidSlug } from "@/lib/seo/metad
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ShareButton from "@/components/ShareButton";
 import AlternativesStackAction from "@/components/alternatives/AlternativesStackAction";
-import { VERIFIED_SAAS_PRICING } from "@/lib/pricing-data";
+import { VERIFIED_SAAS_PRICING, type SaasPricingModel } from "@/lib/pricing-data";
 import { formatCommitFreshness, formatCompactStars, getSaasLogoSrc, getToolLogoSrc, getToolScreenshotSrc, isHttpUrl } from "@/lib/tool-visuals";
 import { formatLicense } from "@/lib/utils/license";
 
@@ -130,17 +130,27 @@ export default async function AlternativePage({ params }: AlternativePageProps) 
 
   const supabase = getAdmin();
   const saasName = alt.saas_name.trim();
+  const topAltNames = (alt.content?.alternatives || [])
+    .slice(0, 5)
+    .map((t) => String(t?.name || "").replace(/[,()%*]/g, "").trim())
+    .filter((n) => n.length >= 2);
+  const comparisonOrFilter = [
+    `tool_a.ilike.%${saasName.replace(/[,()%*]/g, "")}%`,
+    `tool_b.ilike.%${saasName.replace(/[,()%*]/g, "")}%`,
+    ...topAltNames.flatMap((n) => [`tool_a.ilike.%${n}%`, `tool_b.ilike.%${n}%`]),
+  ].join(",");
+
   const [approvedToolsRes, relatedVsRes, relatedArtsRes] = await Promise.all([
     supabase
       .from("open_source_tools")
-      .select("slug, name, url, logo_url, github_stars, license, language, github_last_commit, deployment_info")
+      .select("slug, name, url, logo_url, github_stars, license, language, github_last_commit, deployment_info, key_features, pros, cons, not_for")
       .or("status.eq.approved,status.eq.APPROVED"),
     supabase
       .from("comparisons")
       .select("slug, tool_a, tool_b")
       .eq("status", "published")
-      .or(`tool_a.ilike.%${saasName}%,tool_b.ilike.%${saasName}%`)
-      .limit(6),
+      .or(comparisonOrFilter)
+      .limit(10),
     supabase
       .from("articles")
       .select("slug, tool_name, title")
@@ -150,13 +160,20 @@ export default async function AlternativePage({ params }: AlternativePageProps) 
   ]);
 
   const approvedToolsData = approvedToolsRes.data;
+  const saasLower = saasName.toLowerCase();
   const relatedComparisons = (relatedVsRes.data || [])
     .filter((c: any) => isValidSlug(c?.slug))
     .map((c: any) => ({
       slug: String(c.slug).trim(),
       tool_a: String(c.tool_a || ""),
       tool_b: String(c.tool_b || ""),
-    }));
+    }))
+    .sort((a, b) => {
+      const aDirect = a.tool_a.toLowerCase().includes(saasLower) || a.tool_b.toLowerCase().includes(saasLower) ? 0 : 1;
+      const bDirect = b.tool_a.toLowerCase().includes(saasLower) || b.tool_b.toLowerCase().includes(saasLower) ? 0 : 1;
+      return aDirect - bDirect;
+    })
+    .slice(0, 8);
   const relatedArticles = (relatedArtsRes.data || [])
     .filter((a: any) => isValidSlug(a?.slug))
     .map((a: any) => ({
@@ -171,6 +188,75 @@ export default async function AlternativePage({ params }: AlternativePageProps) 
       .filter(Boolean)
   );
 
+  const toCleanStringList = (val: unknown): string[] => {
+    if (!Array.isArray(val)) return [];
+    const out: string[] = [];
+    for (const item of val) {
+      if (typeof item === "string") {
+        const s = item.replace(/\s+/g, " ").trim();
+        if (s) out.push(s);
+      } else if (item && typeof item === "object") {
+        const text = (item as any).title || (item as any).name || (item as any).text || (item as any).description;
+        if (typeof text === "string" && text.trim()) out.push(text.replace(/\s+/g, " ").trim());
+      }
+    }
+    return out;
+  };
+
+  const getDeployLabel = (info: any): string => {
+    if (!info || typeof info !== "object") return "Self-Hosted";
+    const hasDocker = Boolean(info.docker || info.docker_compose);
+    const hasCloud = Boolean(info.cloud_version);
+    if (hasDocker && hasCloud) return "Docker · Cloud";
+    if (hasDocker) return "Docker";
+    if (info.kubernetes || info.helm) return "K8s / Self-Hosted";
+    if (hasCloud && info.self_hosted === false) return "Cloud";
+    return "Self-Hosted";
+  };
+
+  const formatUsd = (amount: number): string => {
+    if (amount >= 100) return `$${Math.round(amount).toLocaleString("en-US")}`;
+    return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`;
+  };
+
+  const buildCostRows = (pricing: SaasPricingModel) => {
+    const scaleUnits = Math.min(
+      pricing.maxUnits,
+      Math.max(pricing.defaultUnits * 3, pricing.defaultUnits + pricing.step * 2)
+    );
+    const tiers = [
+      { label: "Small", units: pricing.minUnits },
+      { label: "Growing", units: pricing.defaultUnits },
+      { label: "Scale", units: scaleUnits },
+    ];
+    const seen = new Set<number>();
+    const rows: Array<{
+      label: string;
+      units: number;
+      saasMonthly: number;
+      hetznerMonthly: number;
+      doMonthly: number;
+      annualSavings: number;
+    }> = [];
+    for (const tier of tiers) {
+      if (seen.has(tier.units)) continue;
+      seen.add(tier.units);
+      const saasMonthly = tier.units * pricing.unitCostMonthly;
+      const hetznerMonthly = pricing.vpsCostHetzner + pricing.backupCostMonthly;
+      const doMonthly = pricing.vpsCostDigitalOcean + pricing.backupCostMonthly;
+      const annualSavings = Math.max(0, (saasMonthly - hetznerMonthly) * 12);
+      rows.push({
+        label: tier.label,
+        units: tier.units,
+        saasMonthly,
+        hetznerMonthly,
+        doMonthly,
+        annualSavings,
+      });
+    }
+    return rows;
+  };
+
   type DbToolMeta = {
     slug: string;
     name: string;
@@ -180,6 +266,11 @@ export default async function AlternativePage({ params }: AlternativePageProps) 
     license: string | null;
     language: string | null;
     github_last_commit: string | null;
+    deployment_info: any;
+    key_features: string[];
+    pros: string[];
+    cons: string[];
+    not_for: string[];
   };
 
   const toolMetaBySlug = new Map<string, DbToolMeta>();
@@ -196,6 +287,11 @@ export default async function AlternativePage({ params }: AlternativePageProps) 
       license: (row as any)?.license ? String((row as any).license) : null,
       language: (row as any)?.language ? String((row as any).language) : null,
       github_last_commit: (row as any)?.github_last_commit ? String((row as any).github_last_commit) : null,
+      deployment_info: (row as any)?.deployment_info || null,
+      key_features: toCleanStringList((row as any)?.key_features),
+      pros: toCleanStringList((row as any)?.pros),
+      cons: toCleanStringList((row as any)?.cons),
+      not_for: toCleanStringList((row as any)?.not_for),
     };
     if (slugKey) toolMetaBySlug.set(slugKey, meta);
     if (nameKey) toolMetaByName.set(nameKey, meta);
@@ -375,17 +471,297 @@ export default async function AlternativePage({ params }: AlternativePageProps) 
             </Link>
           </span>
         </div>
+
+        {/* Compact Section Jump Pills */}
+        {Array.isArray(c.alternatives) && c.alternatives.length > 0 && (
+          <nav aria-label="On this page" className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+            <a href="#comparison-matrix" className="rounded-lg border border-white/10 bg-[#14171c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+              Quick Matrix
+            </a>
+            <a href="#feature-coverage" className="rounded-lg border border-white/10 bg-[#14171c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+              Feature Coverage
+            </a>
+            {verifiedPricing && (
+              <a href="#cost-comparison" className="rounded-lg border border-white/10 bg-[#14171c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+                Cost vs Self-Hosting
+              </a>
+            )}
+            <a href="#top-alternatives" className="rounded-lg border border-white/10 bg-[#14171c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+              Top Picks
+            </a>
+            {relatedComparisons.length > 0 && (
+              <a href="#comparisons" className="rounded-lg border border-white/10 bg-[#14171c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+                Comparisons
+              </a>
+            )}
+            {Array.isArray(c.faq) && c.faq.length > 0 && (
+              <a href="#faq" className="rounded-lg border border-white/10 bg-[#14171c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+                FAQ
+              </a>
+            )}
+          </nav>
+        )}
       </section>
+
+      {/* ── Table 1: Which Alternative to Choose (Above the Fold) ── */}
+      {Array.isArray(c.alternatives) && c.alternatives.length > 0 && (
+        <section id="comparison-matrix" className="border-t border-white/10 pt-6 scroll-mt-20">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+                Which {alt.saas_name} Alternative to Choose
+              </h2>
+              <p className="mt-1 text-xs text-white/50">
+                Ranked by feature parity, active GitHub maintenance, and self-hosting readiness.
+              </p>
+            </div>
+            <AlternativesStackAction saasName={alt.saas_name} tools={c.alternatives} />
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-[13px] text-white/75">
+              <thead>
+                <tr className="border-b border-white/15 text-xs text-white/55 font-semibold">
+                  <th className="py-3 pr-2 w-8">#</th>
+                  <th className="py-3 px-3">App</th>
+                  <th className="py-3 px-3 min-w-[180px]">Best For</th>
+                  <th className="py-3 px-3 whitespace-nowrap">GitHub Stars</th>
+                  <th className="py-3 px-3 whitespace-nowrap">License</th>
+                  <th className="py-3 px-3 whitespace-nowrap">Stack</th>
+                  <th className="py-3 px-3 whitespace-nowrap">Deploy</th>
+                  <th className="py-3 pl-3 pr-4 whitespace-nowrap">Activity</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06]">
+                {c.alternatives.map((t, idx) => {
+                  const tSlug = String(t.slug || "").toLowerCase().trim();
+                  const dbMeta = getToolMeta(tSlug, t.name);
+                  const isInternal = approvedSlugs.has(tSlug);
+                  const specHref = isInternal ? `/tools/${tSlug}` : (dbMeta?.url || t.url || `#alt-${tSlug || idx}`);
+                  const logoSrc = getToolLogoSrc(dbMeta?.url || t.url, dbMeta?.logo_url);
+                  const starsLabel = formatCompactStars(dbMeta?.github_stars ?? t.github_stars);
+                  const licenseLabel = dbMeta?.license ? formatLicense(dbMeta.license) : t.license;
+                  const commitLabel = formatCommitFreshness(dbMeta?.github_last_commit);
+                  const deployLabel = getDeployLabel(dbMeta?.deployment_info);
+
+                  return (
+                    <tr key={`matrix-${t.slug || t.name}`} className="hover:bg-white/[0.03] transition-colors">
+                      <td className="py-3 pl-4 pr-2 font-mono text-white/40">{idx + 1}</td>
+                      <td className="py-3 px-3 font-semibold text-white whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          {logoSrc && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={logoSrc}
+                              alt={`${t.name} logo`}
+                              width={18}
+                              height={18}
+                              loading="lazy"
+                              className="h-4.5 w-4.5 shrink-0 rounded object-contain bg-white/5 p-0.5"
+                            />
+                          )}
+                          <a href={`#alt-${tSlug || idx}`} className="hover:text-sky-300 transition-colors">
+                            {t.name}
+                          </a>
+                          {isInternal && (
+                            <Link
+                              href={specHref}
+                              title={`View ${t.name} specs`}
+                              className="text-[11px] font-normal text-sky-400/80 hover:text-sky-300"
+                            >
+                              ↗
+                            </Link>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 text-white/65 leading-snug">{t.best_for || t.tagline}</td>
+                      <td className="py-3 px-3 font-mono text-amber-300 whitespace-nowrap">
+                        {starsLabel ? `★ ${starsLabel}` : "—"}
+                      </td>
+                      <td className="py-3 px-3 font-mono text-white/80 whitespace-nowrap">
+                        {licenseLabel || "Open Source"}
+                      </td>
+                      <td className="py-3 px-3 font-mono text-white/65 whitespace-nowrap">
+                        {dbMeta?.language || "—"}
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <span className="inline-flex rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-white/75">
+                          {deployLabel}
+                        </span>
+                      </td>
+                      <td className="py-3 pl-3 pr-4 whitespace-nowrap text-emerald-300/90">
+                        {commitLabel || "Active"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* ── Table 2: Feature Coverage & Trade-Offs Matrix ── */}
+      {Array.isArray(c.alternatives) && c.alternatives.length > 0 && (
+        <section id="feature-coverage" className="border-t border-white/10 pt-6 scroll-mt-20">
+          <div className="mb-4">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+              How Each Alternative Replaces {alt.saas_name}
+            </h2>
+            <p className="mt-1 text-xs text-white/50">
+              Side-by-side strengths and honest trade-offs before you migrate.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-[13px] text-white/75">
+              <thead>
+                <tr className="border-b border-white/15 text-xs text-white/55 font-semibold">
+                  <th className="py-3 pr-3 whitespace-nowrap">App</th>
+                  <th className="py-3 px-3 min-w-[230px]">What It Covers</th>
+                  <th className="py-3 px-3 min-w-[210px]">Main Trade-Off / Not Included</th>
+                  <th className="py-3 pl-3 pr-4 whitespace-nowrap text-right">Match</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06]">
+                {c.alternatives.map((t, idx) => {
+                  const tSlug = String(t.slug || "").toLowerCase().trim();
+                  const dbMeta = getToolMeta(tSlug, t.name);
+                  const coversList = dbMeta?.key_features?.length
+                    ? dbMeta.key_features.slice(0, 2)
+                    : dbMeta?.pros?.length
+                    ? dbMeta.pros.slice(0, 2)
+                    : [];
+                  const coversText = coversList.length > 0 ? coversList.join(" · ") : t.tagline;
+                  const tradeoffList = dbMeta?.cons?.length
+                    ? dbMeta.cons.slice(0, 2)
+                    : dbMeta?.not_for?.length
+                    ? dbMeta.not_for.slice(0, 1)
+                    : [];
+                  const tradeoffText =
+                    tradeoffList.length > 0
+                      ? tradeoffList.join(" · ")
+                      : "Requires self-hosting setup, updates, and backups.";
+
+                  return (
+                    <tr key={`cov-${t.slug || t.name}`} className="hover:bg-white/[0.03] transition-colors align-top">
+                      <td className="py-3.5 pl-4 pr-3 font-semibold text-white whitespace-nowrap">
+                        <a href={`#alt-${tSlug || idx}`} className="hover:text-sky-300 transition-colors">
+                          {t.name}
+                        </a>
+                      </td>
+                      <td className="py-3.5 px-3 text-white/75 leading-relaxed">{coversText}</td>
+                      <td className="py-3.5 px-3 text-white/55 leading-relaxed">{tradeoffText}</td>
+                      <td className="py-3.5 pl-3 pr-4 text-right font-mono font-semibold text-emerald-300 whitespace-nowrap">
+                        {t.similarity_score}%
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* ── Table 3: What You'd Pay — SaaS vs Self-Hosting Cost Table ── */}
+      {verifiedPricing && (
+        <section id="cost-comparison" className="border-t border-white/10 pt-6 scroll-mt-20">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+                What You&apos;d Pay: {alt.saas_name} vs Self-Hosting
+              </h2>
+              <p className="mt-1 text-xs text-white/50">
+                {verifiedPricing.saasPricingTier} ({formatUsd(verifiedPricing.unitCostMonthly)}/mo per {verifiedPricing.unitName.toLowerCase().replace(/s$/, "")}) vs {verifiedPricing.openSourceAlternative} on a dedicated VPS.
+              </p>
+            </div>
+            {verifiedPricing.saasPricingUrl && (
+              <a
+                href={verifiedPricing.saasPricingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[11px] text-white/45 hover:text-sky-300 underline underline-offset-2"
+              >
+                Pricing source ↗
+              </a>
+            )}
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-[13px] text-white/75">
+              <thead>
+                <tr className="border-b border-white/15 text-xs text-white/55 font-semibold">
+                  <th className="py-3 pr-3 whitespace-nowrap">Scale ({verifiedPricing.unitName})</th>
+                  <th className="py-3 px-3 whitespace-nowrap">{alt.saas_name} (Est. Monthly)</th>
+                  <th className="py-3 px-3 whitespace-nowrap">Self-Hosted VPS (Hetzner / DO)</th>
+                  <th className="py-3 pl-3 pr-4 whitespace-nowrap text-right">Est. Annual Savings</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06]">
+                {buildCostRows(verifiedPricing).map((row) => (
+                  <tr key={row.label} className="hover:bg-white/[0.03] transition-colors">
+                    <td className="py-3 pl-4 pr-3 font-medium text-white whitespace-nowrap">
+                      {row.label} <span className="font-mono text-white/50">({row.units})</span>
+                    </td>
+                    <td className="py-3 px-3 font-mono text-rose-300/90 whitespace-nowrap">
+                      {formatUsd(row.saasMonthly)}/mo
+                    </td>
+                    <td className="py-3 px-3 font-mono text-white/80 whitespace-nowrap">
+                      {formatUsd(row.hetznerMonthly)} – {formatUsd(row.doMonthly)}/mo
+                    </td>
+                    <td className="py-3 pl-3 pr-4 text-right font-mono font-semibold text-emerald-300 whitespace-nowrap">
+                      {row.annualSavings > 0 ? `Save ${formatUsd(row.annualSavings)}/yr` : "Comparable"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2.5 text-[11px] leading-relaxed text-white/45">
+            Recommended spec: <span className="text-white/65">{verifiedPricing.vpsSpec}</span> (includes ~{formatUsd(verifiedPricing.backupCostMonthly)}/mo automated backups). {verifiedPricing.methodology}
+          </p>
+        </section>
+      )}
+
+      {/* ── Clean Inline Sponsored / Advertise Slot ── */}
+      <div className="space-y-1.5">
+        <Link
+          href="/sponsor"
+          className="group flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#14171c] px-4 py-3.5 transition hover:border-white/25"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-400/25 bg-sky-400/10 font-mono text-xs font-bold text-sky-300">
+              CR
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-white group-hover:text-sky-300 transition-colors">
+                  Feature your open-source tool or VPS here
+                </span>
+                <span className="rounded border border-white/15 bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/50">
+                  Sponsored
+                </span>
+              </div>
+              <p className="text-xs text-white/55 truncate">
+                Reach developers actively comparing {alt.saas_name} alternatives and self-hosted stacks.
+              </p>
+            </div>
+          </div>
+          <span className="text-xs font-semibold text-sky-300 group-hover:translate-x-0.5 transition-transform">
+            View Sponsorships →
+          </span>
+        </Link>
+        <div className="flex justify-end">
+          <Link href="/sponsor" className="text-[11px] text-white/40 hover:text-white/70 transition-colors">
+            Advertise on The Cloud Rain
+          </Link>
+        </div>
+      </div>
 
       {/* ── Top Alternatives (With Live Screenshots & Flat Editorial Layout) ── */}
       <section id="top-alternatives" className="space-y-8 border-t border-white/10 pt-6 scroll-mt-20">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl font-bold text-white">
-            Top {alt.saas_name} Alternatives
+            Top {alt.saas_name} Alternatives in Detail
           </h2>
-          {c.alternatives && c.alternatives.length > 0 && (
-            <AlternativesStackAction saasName={alt.saas_name} tools={c.alternatives} />
-          )}
         </div>
 
         {c.alternatives?.map((tool, i) => {
@@ -524,83 +900,6 @@ export default async function AlternativePage({ params }: AlternativePageProps) 
         })}
       </section>
 
-      {/* ── Flat Comparison Matrix Table ── */}
-      {c.alternatives && c.alternatives.length > 0 && (
-        <section id="comparison-matrix" className="border-t border-white/10 pt-6 overflow-hidden scroll-mt-20">
-          <div className="mb-4">
-            <h2 className="font-display text-xl font-bold text-white">
-              At a Glance: {alt.saas_name} Alternatives
-            </h2>
-            <p className="mt-1 text-xs text-white/50">
-              Verified open-source projects with self-hosted Docker support.
-            </p>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-white/70">
-              <thead>
-                <tr className="border-b border-white/10 text-white/45 uppercase tracking-wider font-semibold">
-                  <th className="py-2.5 pr-4">Software</th>
-                  <th className="py-2.5 px-4">GitHub Stars</th>
-                  <th className="py-2.5 px-4">License</th>
-                  <th className="py-2.5 px-4">Best For</th>
-                  <th className="py-2.5 px-4">Match</th>
-                  <th className="py-2.5 pl-4">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.06]">
-                {c.alternatives.map((t) => {
-                  const tSlug = String(t.slug || "").toLowerCase().trim();
-                  const dbMeta = getToolMeta(tSlug, t.name);
-                  const isInternal = approvedSlugs.has(tSlug);
-                  const href = isInternal ? `/tools/${tSlug}` : (dbMeta?.url || t.url || `https://github.com/search?q=${encodeURIComponent(t.name)}`);
-                  const logoSrc = getToolLogoSrc(dbMeta?.url || t.url, dbMeta?.logo_url);
-                  const starsLabel = formatCompactStars(dbMeta?.github_stars ?? t.github_stars);
-
-                  return (
-                    <tr key={t.slug || t.name} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="py-3 pr-4 font-semibold text-white">
-                        <div className="flex items-center gap-2">
-                          {logoSrc && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={logoSrc}
-                              alt={`${t.name} logo`}
-                              width={20}
-                              height={20}
-                              loading="lazy"
-                              className="h-5 w-5 shrink-0 rounded object-contain bg-white/5 p-0.5"
-                            />
-                          )}
-                          <span>{t.name}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 font-mono text-amber-300">
-                        {starsLabel ? `★ ${starsLabel}` : "—"}
-                      </td>
-                      <td className="py-3 px-4 font-mono text-white/80">
-                        {dbMeta?.license ? formatLicense(dbMeta.license) : t.license}
-                      </td>
-                      <td className="py-3 px-4 text-white/60">{t.best_for}</td>
-                      <td className="py-3 px-4 text-emerald-300 font-semibold">{t.similarity_score}%</td>
-                      <td className="py-3 pl-4">
-                        <Link
-                          href={href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sky-300 hover:text-sky-200 font-semibold underline underline-offset-2"
-                        >
-                          {isInternal ? "Specs →" : "Visit ↗"}
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-
       {/* ── Flat Editorial Sections (Why Switch, Migration Tips, FAQs, Conclusion) ── */}
       {c.why_alternatives && (
         <section id="why-switch" className="border-t border-white/10 pt-6 scroll-mt-20">
@@ -640,7 +939,7 @@ export default async function AlternativePage({ params }: AlternativePageProps) 
       )}
 
       {relatedComparisons.length > 0 && (
-        <section className="border-t border-white/10 pt-6">
+        <section id="comparisons" className="border-t border-white/10 pt-6 scroll-mt-20">
           <h2 className="font-display text-xl font-bold text-white">
             {alt.saas_name} Head-to-Head Comparisons
           </h2>

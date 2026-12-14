@@ -36,23 +36,23 @@ const termsSchema = {
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-10 px-6 py-20">
+    <div className="mx-auto max-w-4xl space-y-10 px-4 py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(termsSchema) }} />
 
       <div className="space-y-4">
-        <p className="text-xs uppercase tracking-[0.35em] text-cyan-200/80">Terms of Service</p>
-        <h1 className="font-display text-4xl font-bold text-white md:text-5xl">Platform Usage Terms</h1>
-        <p className="max-w-3xl text-white/70 leading-relaxed text-lg">
+        <p className="text-xs uppercase tracking-[0.35em] text-sky-300/80">Terms of Service</p>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-[#eceef2] md:text-4xl">Platform Usage Terms</h1>
+        <p className="max-w-3xl text-[#c2c6d0] leading-relaxed text-lg">
           Last updated: {new Date().toLocaleDateString()}. These Terms explain the rules for using The Cloud Rain, including browsing resources, downloading tools, and submitting content. By using the platform, you agree to these terms.
         </p>
-        <p className="max-w-3xl text-white/65 leading-relaxed text-sm">
+        <p className="max-w-3xl text-[#c2c6d0] leading-relaxed text-sm">
           These Terms of Service cover user conduct, acceptable use, uploads, moderation actions, external links, and legal limitations. They are written to be clear for everyday users while setting enforceable standards for platform safety and content quality.
         </p>
       </div>
 
-      <div className="space-y-8 text-white/70 leading-relaxed">
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">1. Agreement to Terms</h2>
+      <div className="space-y-8 text-[#c2c6d0] leading-relaxed">
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">1. Agreement to Terms</h2>
           <p className="text-sm leading-relaxed">
             By using The Cloud Rain (&quot;the platform&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), you agree to these Terms. If you do not agree, do not use the platform. We may update these Terms from time to time and will update the date on this page.
           </p>
@@ -61,8 +61,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">2. Acceptable Use and Restrictions</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">2. Acceptable Use and Restrictions</h2>
           <p className="text-sm leading-relaxed">
             To keep the platform safe and usable for everyone, you agree not to:
           </p>
@@ -75,8 +75,8 @@ export default function TermsPage() {
           </ul>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">3. User Uploads and Content Ownership</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">3. User Uploads and Content Ownership</h2>
           <p className="text-sm leading-relaxed">
             When you upload or share open-source tools or resources to The Cloud Rain, you retain all ownership rights to your original content. However, by submitting content to our platform, you grant us a worldwide, non-exclusive, royalty-free license to distribute, display, review, and organize that content as part of our free tools directory.
           </p>
@@ -85,8 +85,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">4. Disclaimers and Limitations of Liability</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">4. Disclaimers and Limitations of Liability</h2>
           <p className="text-sm leading-relaxed">
             THE CLOUD RAIN IS PROVIDED ON AN &quot;AS IS&quot; AND &quot;AS AVAILABLE&quot; BASIS. We cannot guarantee that every third-party upload is safe, accurate, or suitable for your use case. Please review and test resources before using them in production.
           </p>
@@ -95,8 +95,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">5. Platform Adjustments and Moderation</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">5. Platform Adjustments and Moderation</h2>
           <p className="text-sm leading-relaxed">
             We may limit access, suspend accounts, or remove uploads if we detect abuse, security risks, or policy violations. We may also remove listings to protect platform quality and legal compliance.
           </p>
@@ -105,8 +105,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">6. Eligibility and Account Responsibility</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">6. Eligibility and Account Responsibility</h2>
           <p className="text-sm leading-relaxed">
             You must use accurate account details and keep credentials secure. You are responsible for activity occurring under your account, including uploads, moderation actions, and API interactions performed with your credentials.
           </p>
@@ -115,8 +115,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">7. External Links and Third-Party Content</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">7. External Links and Third-Party Content</h2>
           <p className="text-sm leading-relaxed">
             The platform may link to third-party websites, repositories, and hosted files. We do not control third-party terms, privacy practices, or code safety. You should review those terms directly before downloading or executing any external resource.
           </p>
@@ -125,22 +125,22 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">8. Indemnification</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">8. Indemnification</h2>
           <p className="text-sm leading-relaxed">
             You agree to indemnify and hold harmless The Cloud Rain and its operators from claims, liabilities, damages, and expenses arising from your misuse of the service, your content uploads, or your violation of these Terms.
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">9. Termination</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">9. Termination</h2>
           <p className="text-sm leading-relaxed">
             We may suspend or terminate access immediately where required for security, legal compliance, abuse prevention, or operational integrity. You may stop using the service at any time.
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">10. Governing Law and Disputes</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">10. Governing Law and Disputes</h2>
           <p className="text-sm leading-relaxed">
             These Terms are interpreted under applicable governing law based on our operating jurisdiction, unless mandatory local consumer laws provide otherwise. Disputes should first be raised through support so we can attempt a practical resolution.
           </p>
@@ -149,8 +149,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">11. Contact</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">11. Contact</h2>
           <p className="text-sm leading-relaxed">
             For legal and terms questions, contact support and include relevant URLs, timestamps, and details so our team can review quickly.
           </p>
@@ -159,8 +159,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">12. Relationship to Other Policies</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">12. Relationship to Other Policies</h2>
           <p className="text-sm leading-relaxed">
             These Terms work alongside our Privacy Policy, Copyright Policy, DMCA Policy, and License Information page. Each document explains a different part of how the platform operates, and together they form the practical rule set for using The Cloud Rain.
           </p>
@@ -169,9 +169,9 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8">
+        <section className="border-t border-white/10 pt-6">
           <p className="text-xs uppercase tracking-[0.24em] text-white/45">Related legal pages</p>
-          <p className="mt-2 text-sm text-white/65">Explore connected policies for privacy, ownership, and compliance workflows.</p>
+          <p className="mt-2 text-sm text-[#c2c6d0]">Explore connected policies for privacy, ownership, and compliance workflows.</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link href="/privacy" className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/90">Privacy Policy</Link>
             <Link href="/copyright" className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/90">Copyright Policy</Link>

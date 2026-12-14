@@ -8,9 +8,7 @@ import {
   Scale,
   Clock,
   ShieldCheck,
-  Check,
 } from "lucide-react";
-import { useState } from "react";
 import { SIDEBAR_SPONSOR_CARD } from "@/lib/sponsors";
 
 export interface SidebarFeaturedTool {
@@ -42,6 +40,13 @@ interface ToolStickySidebarProps {
 function estimateBaselineVps(slug: string, language?: string | null) {
   const s = slug.toLowerCase();
   const lang = (language || "").toLowerCase();
+  if (
+    /ollama|vllm|localai|open-?webui|llama|lm-?studio|kobold|comfyui|stable-?diffusion|whisper|ragflow|anythingllm|text-generation|invokeai|gpt4all/.test(
+      s
+    )
+  ) {
+    return { spec: "4 vCPU · 16 GB RAM (+ GPU)", cost: "$14.90+/mo", tier: "AI / LLM" };
+  }
   if (
     /posthog|signoz|openobserve|gitlab|keycloak|supabase|appwrite|sentry|immich|nextcloud/.test(
       s
@@ -78,42 +83,6 @@ export default function ToolStickySidebar({
   featuredTools = [],
 }: ToolStickySidebarProps) {
   const vps = estimateBaselineVps(slug, language);
-
-  // Compact sidebar newsletter state
-  const [email, setEmail] = useState("");
-  const [subStatus, setSubStatus] = useState<"idle" | "submitting" | "done" | "error">("idle");
-  const [subMessage, setSubMessage] = useState("");
-
-  const handleSubscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) {
-      setSubStatus("error");
-      setSubMessage("Enter a valid email address.");
-      return;
-    }
-    setSubStatus("submitting");
-    setSubMessage("");
-    try {
-      const res = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmed, source: `tool_sidebar:${slug}` }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setSubStatus("error");
-        setSubMessage(json?.error || "Could not subscribe.");
-        return;
-      }
-      setSubStatus("done");
-      setEmail("");
-      setSubMessage("Subscribed to the weekly digest.");
-    } catch {
-      setSubStatus("error");
-      setSubMessage("Network error. Try again.");
-    }
-  };
 
   return (
     <aside
@@ -366,51 +335,6 @@ export default function ToolStickySidebar({
             </div>
           </div>
         )}
-
-        {/* 5. Compact Newsletter Signup Card */}
-        <div className="rounded-2xl border border-white/10 bg-[#14171c] p-4 space-y-2.5">
-          <h3 className="font-display text-sm font-semibold text-white">
-            Subscribe to our newsletter
-          </h3>
-          <p className="text-xs leading-relaxed text-white/55">
-            Weekly picks of verified open-source tools, Docker Compose guides, and SaaS-exit benchmarks.
-          </p>
-          <form onSubmit={handleSubscribe} className="flex items-center gap-1.5">
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              aria-label="Email address"
-              className="min-w-0 flex-1 rounded-lg border border-white/15 bg-[#0d0f12] px-2.5 py-1.5 text-xs text-white placeholder-white/40 focus:border-white/35 focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={subStatus === "submitting" || subStatus === "done"}
-              className="inline-flex shrink-0 items-center justify-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-neutral-950 transition hover:bg-neutral-200 disabled:opacity-70"
-            >
-              {subStatus === "done" ? (
-                <>
-                  <Check className="h-3.5 w-3.5" />
-                  <span>Joined</span>
-                </>
-              ) : subStatus === "submitting" ? (
-                <span>...</span>
-              ) : (
-                <span>Subscribe</span>
-              )}
-            </button>
-          </form>
-          {subMessage && (
-            <p
-              className={`text-[11px] ${
-                subStatus === "error" ? "text-amber-300" : "text-emerald-300"
-              }`}
-            >
-              {subMessage}
-            </p>
-          )}
-        </div>
       </div>
     </aside>
   );

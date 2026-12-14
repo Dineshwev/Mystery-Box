@@ -104,7 +104,7 @@ export default async function IndustrySlugPage({ params }: { params: { industryS
   if (Array.isArray(page.tool_ids) && page.tool_ids.length > 0) {
     const { data: toolsData, error: toolsError } = await supabase
       .from("open_source_tools")
-      .select("id, name, slug, description, category, url, logo_url, license, status, deployment_info, github_stars, language, github_last_commit")
+      .select("id, name, slug, description, category, url, logo_url, license, status, deployment_info, github_stars, language, github_last_commit, key_features, pros, cons, best_for")
       .in("id", page.tool_ids);
 
     if (!toolsError && Array.isArray(toolsData)) {
@@ -114,6 +114,19 @@ export default async function IndustrySlugPage({ params }: { params: { industryS
       );
     }
   }
+
+  const toCleanList = (val: unknown): string[] => {
+    if (!Array.isArray(val)) return [];
+    const out: string[] = [];
+    for (const item of val) {
+      if (typeof item === "string" && item.trim()) out.push(item.replace(/\s+/g, " ").trim());
+      else if (item && typeof item === "object") {
+        const text = (item as any).title || (item as any).name || (item as any).text || (item as any).description;
+        if (typeof text === "string" && text.trim()) out.push(text.replace(/\s+/g, " ").trim());
+      }
+    }
+    return out;
+  };
 
   const pageUrl = `${siteUrl}${getIndustryPagePath(slug)}`;
   const guideTitleClean = String(page.h1_title || "Best Open-Source Tools").replace(/\s*\(\d{4}\)$/, "");
@@ -217,14 +230,11 @@ export default async function IndustrySlugPage({ params }: { params: { industryS
         <article className="min-w-0 space-y-8">
           {/* Editorial Header */}
           <header className="space-y-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sky-300/80">
-              Open-Source Buyer Guide
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#eceef2]">
               {page.h1_title}
             </h1>
             <div className="flex flex-wrap items-center gap-3 text-xs text-white/50">
-              <div className="flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-white/10 text-[10px] font-bold text-white">
+              <div className="flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-white/10 text-[10px] font-bold text-[#eceef2]">
                 DR
               </div>
               <span>
@@ -239,30 +249,52 @@ export default async function IndustrySlugPage({ params }: { params: { industryS
               </span>
             </div>
             {page.intro_paragraph && (
-              <p className="text-sm sm:text-base leading-relaxed text-white/75">
+              <p className="text-[15px] sm:text-base leading-7 text-[#c8ccd6]">
                 {page.intro_paragraph}
               </p>
             )}
+            {tools.length > 0 && (
+              <nav aria-label="On this page" className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                <a href="#at-a-glance" className="rounded-lg border border-white/10 bg-[#18191c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+                  At a Glance
+                </a>
+                <a href="#tradeoffs-matrix" className="rounded-lg border border-white/10 bg-[#18191c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+                  Strengths &amp; Trade-Offs
+                </a>
+                <a href="#recommended-tools" className="rounded-lg border border-white/10 bg-[#18191c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+                  Top Picks
+                </a>
+                {page.how_to_choose && (
+                  <a href="#how-to-choose" className="rounded-lg border border-white/10 bg-[#18191c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+                    How to Choose
+                  </a>
+                )}
+                <a href="#faq" className="rounded-lg border border-white/10 bg-[#18191c] px-2.5 py-1 text-white/75 transition hover:border-white/25 hover:text-white">
+                  FAQ
+                </a>
+              </nav>
+            )}
           </header>
 
-          {/* ── Flat At-a-Glance Comparison Table (No Bulging Card) ── */}
+          {/* ── Table 1: Flat Hairline At-a-Glance Matrix ── */}
           {tools.length > 0 && (
             <section id="at-a-glance" className="scroll-mt-24 border-t border-white/10 pt-6">
-              <h2 className="font-display text-xl font-bold text-white">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#eceef2]">
                 At a Glance
               </h2>
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                <table className="w-full border-collapse text-left text-xs sm:text-[13px]">
                   <thead>
-                    <tr className="border-b border-white/15 text-[11px] uppercase tracking-wider text-white/45">
-                      <th className="py-2.5 pr-4 font-semibold">Tool</th>
-                      <th className="py-2.5 px-3 font-semibold">Stars</th>
-                      <th className="py-2.5 px-3 font-semibold">License</th>
-                      <th className="py-2.5 px-3 font-semibold">Deployment</th>
-                      <th className="py-2.5 pl-3 font-semibold">Details</th>
+                    <tr className="border-b border-white/15 text-xs font-semibold text-white/55">
+                      <th className="py-3 pr-4">Tool</th>
+                      <th className="py-3 px-3 whitespace-nowrap">GitHub Stars</th>
+                      <th className="py-3 px-3 whitespace-nowrap">License</th>
+                      <th className="py-3 px-3 whitespace-nowrap">Stack</th>
+                      <th className="py-3 px-3 whitespace-nowrap">Deployment</th>
+                      <th className="py-3 pl-3 whitespace-nowrap">Details</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.07]">
+                  <tbody className="divide-y divide-white/[0.08]">
                     {tools.map((tool: any, idx: number) => {
                       const isApproved = String(tool.status || "").toLowerCase() === "approved";
                       const href = isApproved && tool.slug ? `/tools/${tool.slug}` : (tool.url || "#");
@@ -279,7 +311,7 @@ export default async function IndustrySlugPage({ params }: { params: { industryS
 
                       return (
                         <tr key={tool.id} className="transition-colors hover:bg-white/[0.02]">
-                          <td className="py-3 pr-4 font-medium text-white">
+                          <td className="py-3 pr-4 font-medium text-[#eceef2] whitespace-nowrap">
                             <a
                               href={`#tool-${tool.slug || idx}`}
                               className="inline-flex items-center gap-2 hover:text-sky-300 transition"
@@ -298,12 +330,13 @@ export default async function IndustrySlugPage({ params }: { params: { industryS
                               <span>{tool.name}</span>
                             </a>
                           </td>
-                          <td className="py-3 px-3 font-mono text-amber-300">
+                          <td className="py-3 px-3 font-mono text-amber-300 whitespace-nowrap">
                             {starsLabel ? `★ ${starsLabel}` : "—"}
                           </td>
-                          <td className="py-3 px-3 font-mono text-white/75">{formattedLic}</td>
-                          <td className="py-3 px-3 text-white/70">{deployLabel}</td>
-                          <td className="py-3 pl-3">
+                          <td className="py-3 px-3 font-mono text-white/80 whitespace-nowrap">{formattedLic}</td>
+                          <td className="py-3 px-3 font-mono text-white/65 whitespace-nowrap">{tool.language || "—"}</td>
+                          <td className="py-3 px-3 text-white/70 whitespace-nowrap">{deployLabel}</td>
+                          <td className="py-3 pl-3 whitespace-nowrap">
                             <Link
                               href={href}
                               target="_blank"
@@ -321,6 +354,86 @@ export default async function IndustrySlugPage({ params }: { params: { industryS
               </div>
             </section>
           )}
+
+          {/* ── Table 2: Strengths & Trade-Offs Matrix ── */}
+          {tools.length > 0 && (
+            <section id="tradeoffs-matrix" className="scroll-mt-24 border-t border-white/10 pt-6">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#eceef2]">
+                Strengths &amp; Trade-Offs at a Glance
+              </h2>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full border-collapse text-left text-xs sm:text-[13px]">
+                  <thead>
+                    <tr className="border-b border-white/15 text-xs font-semibold text-white/55">
+                      <th className="py-3 pr-3 whitespace-nowrap">Tool</th>
+                      <th className="py-3 px-3 min-w-[200px]">Key Strength</th>
+                      <th className="py-3 px-3 min-w-[200px]">Main Trade-Off</th>
+                      <th className="py-3 pl-3 min-w-[160px]">Best For</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.08]">
+                    {tools.map((tool: any, idx: number) => {
+                      const pros = toCleanList(tool.pros);
+                      const features = toCleanList(tool.key_features);
+                      const cons = toCleanList(tool.cons);
+                      const bestFor = toCleanList(tool.best_for);
+                      const strength = pros[0] || features[0] || stripMarkdown(tool.description ?? "").slice(0, 110);
+                      const tradeoff = cons[0] || "Self-hosting maintenance & updates managed by your team.";
+                      const fit = bestFor[0] || tool.category || "Developer teams";
+
+                      return (
+                        <tr key={`tf-${tool.id}`} className="align-top transition-colors hover:bg-white/[0.02]">
+                          <td className="py-3.5 pr-3 font-medium text-[#eceef2] whitespace-nowrap">
+                            <a href={`#tool-${tool.slug || idx}`} className="hover:text-sky-300 transition">
+                              {tool.name}
+                            </a>
+                          </td>
+                          <td className="py-3.5 px-3 leading-relaxed text-[#c8ccd6]">{strength}</td>
+                          <td className="py-3.5 px-3 leading-relaxed text-white/55">{tradeoff}</td>
+                          <td className="py-3.5 pl-3 leading-relaxed text-white/75">{fit}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* ── Clean Inline Sponsored / Advertise Slot ── */}
+          <div className="space-y-1.5">
+            <Link
+              href="/sponsor"
+              className="group flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#18191c] px-4 py-3.5 transition hover:border-white/25"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-400/25 bg-sky-400/10 font-mono text-xs font-bold text-sky-300">
+                  CR
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-[#eceef2] group-hover:text-sky-300 transition-colors">
+                      Feature your open-source tool or VPS here
+                    </span>
+                    <span className="rounded border border-white/15 bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/50">
+                      Sponsored
+                    </span>
+                  </div>
+                  <p className="text-xs text-white/55 truncate">
+                    Reach developers actively evaluating {guideTitleClean.toLowerCase()}.
+                  </p>
+                </div>
+              </div>
+              <span className="text-xs font-semibold text-sky-300 group-hover:translate-x-0.5 transition-transform">
+                View Sponsorships →
+              </span>
+            </Link>
+            <div className="flex justify-end">
+              <Link href="/sponsor" className="text-[11px] text-white/40 hover:text-white/70 transition-colors">
+                Advertise on The Cloud Rain
+              </Link>
+            </div>
+          </div>
 
           {/* ── Single-Column Editorial Tool Reviews (Zero Awkward Grid Boxes) ── */}
           {tools.length > 0 && (

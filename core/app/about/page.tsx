@@ -55,78 +55,96 @@ const aboutSchema = {
   ]
 };
 
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Dinesh Regar",
+  jobTitle: "Founder & Maintainer",
+  worksFor: {
+    "@type": "Organization",
+    name: "The Cloud Rain",
+    url: "https://www.thecloudrain.org"
+  },
+  alumniOf: "IIITDM Jabalpur",
+  sameAs: [
+    "https://github.com/Dineshwev",
+    "https://www.linkedin.com/in/dinesh-regar-038643331"
+  ]
+};
+
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-10 px-6 py-20">
+    <div className="mx-auto max-w-4xl space-y-10 px-4 py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
 
       <div className="space-y-4">
-        <p className="text-xs uppercase tracking-[0.35em] text-cyan-200/80">About</p>
-        <h1 className="font-display text-4xl font-bold text-white md:text-5xl">Built like a real product team, not a hobby project</h1>
-        <p className="max-w-3xl text-white/70 leading-relaxed">
+        <p className="text-xs uppercase tracking-[0.35em] text-sky-300/80">About</p>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-[#eceef2] md:text-4xl">Built like a real product team, not a hobby project</h1>
+        <p className="max-w-3xl text-[#c2c6d0] leading-relaxed">
           The Cloud Rain is a moderated resource platform for creators, developers, and learners. Our goal is simple: make discovery fast, keep rules clear, and avoid wasting user attention.
         </p>
-        <p className="max-w-3xl text-white/65 leading-relaxed text-sm">
+        <p className="max-w-3xl text-[#c2c6d0] leading-relaxed text-sm">
           This About page explains how The Cloud Rain reviews open-source developer tools, self-hosted software, and related workflow resources. We publish clear moderation and policy standards so users, contributors, and search engines can understand how platform decisions are made.
         </p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="text-xl font-semibold text-white">What we do</h2>
-          <p className="mt-3 text-sm leading-relaxed text-white/65">
+        <article className="border-t border-white/10 pt-6">
+          <h2 className="text-xl font-semibold text-[#eceef2]">What we do</h2>
+          <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
             We curate and audit open-source software, present tools through structured SaaS-alternative hubs, head-to-head comparisons, and Docker self-hosting guides, and support the site with clearly labeled sponsor placements.
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-white/65">
+          <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
             We try to add enough context around each discovery route that users can understand what a page is for, what kind of resource they are looking at, and how platform rules shape the experience. That includes clearer navigation, readable support pages, and moderation language that explains why a listing is visible.
           </p>
         </article>
-        <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="text-xl font-semibold text-white">What we avoid</h2>
-          <p className="mt-3 text-sm leading-relaxed text-white/65">
+        <article className="border-t border-white/10 pt-6">
+          <h2 className="text-xl font-semibold text-[#eceef2]">What we avoid</h2>
+          <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
             We avoid hidden redirects, popup-heavy ad flows, and UI that blocks the user from completing the task they came to do.
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-white/65">
+          <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
             We also avoid vague platform language that leaves users guessing about ownership, licensing, moderation, or reporting. Support pages should explain how the site operates in enough detail that visitors, contributors, and search engines can understand the product without reverse-engineering it.
           </p>
         </article>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="text-xl font-semibold text-white">Who this is for</h2>
-          <p className="mt-3 text-sm leading-relaxed text-white/65">
+        <article className="border-t border-white/10 pt-6">
+          <h2 className="text-xl font-semibold text-[#eceef2]">Who this is for</h2>
+          <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
             The platform is built for solo developers, early-stage teams, and learners who need practical tools fast. We focus on resources that are usable today, not just trendy links that go stale after a week.
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-white/65">
+          <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
             That means the site should still feel useful whether you are replacing expensive SaaS subscriptions, comparing Docker self-hosting requirements, auditing SPDX licenses, or estimating 1-year VPS infrastructure costs.
           </p>
         </article>
-        <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="text-xl font-semibold text-white">How moderation works</h2>
-          <p className="mt-3 text-sm leading-relaxed text-white/65">
+        <article className="border-t border-white/10 pt-6">
+          <h2 className="text-xl font-semibold text-[#eceef2]">How moderation works</h2>
+          <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
             Submissions go through a review queue before they appear in discovery pages. We check for abuse signals, category quality, and license clarity so users can browse with confidence.
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-white/65">
+          <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
             Review does not mean we guarantee a resource is perfect for every use case. It means we apply current platform checks for clarity, basic trust signals, and fit with the purpose of the directory before content is surfaced more broadly.
           </p>
         </article>
       </div>
 
-      <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
+      <section className="border-t border-white/10 pt-6">
         <p className="text-xs uppercase tracking-[0.26em] text-white/45">Why this exists</p>
         <h2 className="mt-2 text-xl text-white">A clearer layer between browsing and trust</h2>
-        <p className="mt-3 text-sm leading-relaxed text-white/70">
+        <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
           The web already has plenty of tool lists and resource collections. What is often missing is a useful layer of structure between a raw link and a real decision. The Cloud Rain is built to add that structure through moderation, disclosure, support pages, and product framing that helps people evaluate what they are seeing.
         </p>
-        <p className="mt-3 text-sm leading-relaxed text-white/70">
+        <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
           We are not trying to replace original authors, licenses, or source repositories. We are trying to make discovery cleaner and more understandable so a visitor can move from curiosity to decision with less noise and less risk.
         </p>
       </section>
 
-      <div className="rounded-[2rem] border border-cyan-300/15 bg-gradient-to-r from-[#10233b] to-[#14304d] p-8">
-        <h2 className="text-2xl font-semibold text-white">Product principles</h2>
-        <ul className="mt-5 space-y-3 text-sm leading-relaxed text-white/70">
+      <section className="border-t border-white/10 pt-6">
+        <h2 className="font-display text-xl font-bold text-[#eceef2]">Product principles</h2>
+        <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#c2c6d0]">
           <li>1. Clear disclosure for ads and sponsor placements.</li>
           <li>2. Moderation first for tool submissions and community deployment notes.</li>
           <li>3. Legal pages that explain ownership, licensing, and privacy in plain language.</li>
@@ -134,71 +152,69 @@ export default function AboutPage() {
           <li>5. Fast browsing with progressive loading and clear fallbacks when services fail.</li>
           <li>6. Practical copywriting that helps users decide quickly and safely.</li>
         </ul>
-      </div>
+      </section>
 
       {/* ── Auditable Listing & Ranking Methodology ── */}
-      <section id="methodology" className="scroll-mt-24 rounded-3xl border border-cyan-400/20 bg-white/[0.03] p-6 sm:p-8">
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-cyan-400/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-cyan-300">
-            E-E-A-T & Transparency
-          </span>
-        </div>
-        <h2 className="mt-3 font-display text-2xl font-bold text-white">
-          Listing & Ranking Methodology
+      <section id="methodology" className="scroll-mt-24 border-t border-white/10 pt-6">
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-sky-300/80">
+          E-E-A-T &amp; Transparency
+        </p>
+        <h2 className="mt-2 font-display text-2xl font-bold text-[#eceef2]">
+          Listing &amp; Ranking Methodology
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-white/70">
+        <p className="mt-2 text-sm leading-relaxed text-[#c2c6d0]">
           To ensure every recommendation is defensible, trustworthy, and safe for engineering teams, The Cloud Rain follows a strict, published evaluation framework:
         </p>
 
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-            <h3 className="font-semibold text-white text-base">1. Data Sources & Verification</h3>
-            <p className="mt-2 text-xs leading-relaxed text-white/60">
+          <div className="border-t border-white/[0.08] pt-4">
+            <h3 className="font-semibold text-[#eceef2] text-base">1. Data Sources &amp; Verification</h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#c2c6d0]">
               Repository metadata—including GitHub stars, forks, primary programming language, and last commit dates—is fetched directly from the official GitHub API. Every project must have a verifiable public repository and accessible source code.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-            <h3 className="font-semibold text-white text-base">2. SPDX License Integrity</h3>
-            <p className="mt-2 text-xs leading-relaxed text-white/60">
+          <div className="border-t border-white/[0.08] pt-4">
+            <h3 className="font-semibold text-[#eceef2] text-base">2. SPDX License Integrity</h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#c2c6d0]">
               We audit each tool&apos;s license against official SPDX and OSI registries. We distinguish between permissive licenses (MIT, Apache-2.0, BSD) and copyleft licenses (GPL-3.0, AGPL-3.0) so engineering leaders understand legal obligations before deploying.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-            <h3 className="font-semibold text-white text-base">3. Directory Ranking Signals</h3>
-            <p className="mt-2 text-xs leading-relaxed text-white/60">
+          <div className="border-t border-white/[0.08] pt-4">
+            <h3 className="font-semibold text-[#eceef2] text-base">3. Directory Ranking Signals</h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#c2c6d0]">
               Default tool rankings are calculated using objective signals: total GitHub star momentum, community adoption, active maintenance (commits within the last 90–180 days), and completion of structured evaluation data.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-            <h3 className="font-semibold text-white text-base">4. Editorial Independence & Sponsored Policy</h3>
-            <p className="mt-2 text-xs leading-relaxed text-white/60">
+          <div className="border-t border-white/[0.08] pt-4">
+            <h3 className="font-semibold text-[#eceef2] text-base">4. Editorial Independence &amp; Sponsored Policy</h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#c2c6d0]">
               No tool can purchase a higher organic star rating or alter factual review metrics. If a placement is sponsored or featured, it is explicitly labeled as such in accordance with our advertising disclosure.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
+      <section className="border-t border-white/10 pt-6">
         <p className="text-xs uppercase tracking-[0.26em] text-white/45">Trust and safety</p>
         <h2 className="mt-2 text-xl text-white">How we handle risk</h2>
-        <p className="mt-3 text-sm leading-relaxed text-white/70">
+        <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
           We treat moderation, ownership, and transparency as core product features. That means clear policy pages, simple reporting routes, and checks before content appears in key discovery areas.
         </p>
-        <p className="mt-3 text-sm leading-relaxed text-white/70">
+        <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
           If you spot suspicious content, broken links, misleading claims, or licensing issues, report it through our contact channel with the exact page URL. Reports with clear evidence are handled faster and help protect the broader community.
         </p>
-        <p className="mt-3 text-sm leading-relaxed text-white/70">
+        <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
           We also try to design for edge cases. If an external provider fails, if a listing becomes outdated, or if a policy question comes up, the surrounding product should still remain understandable. Good support content reduces confusion even when something goes wrong.
         </p>
       </section>
 
-      <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
+      <section className="border-t border-white/10 pt-6">
         <p className="text-xs uppercase tracking-[0.26em] text-white/45">Roadmap direction</p>
         <h2 className="mt-2 text-xl text-white">What we are improving next</h2>
-        <ul className="mt-4 space-y-2 text-sm leading-relaxed text-white/70">
+        <ul className="mt-4 space-y-2 text-sm leading-relaxed text-[#c2c6d0]">
           <li>1. Better non-technical onboarding for first-time visitors.</li>
           <li>2. Stronger queue insights for moderation and quality control.</li>
           <li>3. Easier mobile actions for browsing, reporting, and discovery.</li>
@@ -208,13 +224,13 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
+      <section className="border-t border-white/10 pt-6">
         <p className="text-xs uppercase tracking-[0.26em] text-white/45">Operational standards</p>
         <h2 className="mt-2 text-xl text-white">Why supporting pages matter</h2>
-        <p className="mt-3 text-sm leading-relaxed text-white/70">
+        <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
           About pages, copyright pages, privacy documents, license explanations, and ad disclosures are not filler content to us. They are part of the product architecture. They help users understand how the platform behaves, how disputes are handled, and what standards shape the experience.
         </p>
-        <p className="mt-3 text-sm leading-relaxed text-white/70">
+        <p className="mt-3 text-sm leading-relaxed text-[#c2c6d0]">
           They also create a stronger trust layer for search engines and returning visitors by showing that the site is maintained with clear documentation rather than only marketing copy.
         </p>
       </section>
@@ -228,22 +244,40 @@ export default function AboutPage() {
           </div>
           <div className="space-y-4 text-center md:text-left">
             <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-cyan-200/80">Founder & Maintainer</p>
-              <h2 className="mt-1 font-display text-3xl font-bold text-white">Dineshwev</h2>
+              <p className="text-xs uppercase tracking-[0.3em] text-sky-300/80">Founder &amp; Maintainer</p>
+              <h2 className="mt-1 font-display text-3xl font-bold text-white">Dinesh Regar</h2>
             </div>
-            <p className="max-w-xl text-sm leading-relaxed text-white/60">
-              The Cloud Rain was started as a personal mission to clean up developer resource discovery. I believe no-cost software should still be evaluated for quality, safety, and usefulness. Every tool added here is something I would use in my own workflow.
-            </p>
+            <div className="max-w-xl space-y-3 text-sm leading-relaxed text-white/60">
+              <p>
+                I&apos;m Dinesh, a B.Tech Electronics &amp; Communication Engineering student at IIITDM Jabalpur (graduating 2027) and a solo developer from Rajasthan, India.
+              </p>
+              <p>
+                I started The Cloud Rain because I kept struggling to find free, open-source alternatives to paid tools, and most lists I found were outdated or copied from each other. So I built the directory the way I wanted to use it: project data pulled from GitHub (stars, last commit, contributors, open issues), every tool approved or rejected by me before it goes live, and plain &ldquo;best for / not ideal for&rdquo; notes instead of hype.
+              </p>
+              <p>
+                I build with Next.js, TypeScript and Supabase. I also run{" "}
+                <a
+                  href="https://qinsio.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sky-300 underline underline-offset-2 hover:text-sky-200"
+                >
+                  Qinsio
+                </a>
+                , a free typing-practice platform. Found a wrong or outdated listing? Email me and I&apos;ll fix it.
+              </p>
+            </div>
             <div className="flex flex-wrap justify-center gap-3 md:justify-start">
-              <a href="https://github.com/Dineshwev" target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/80 transition hover:bg-white/10">GitHub</a>
-              <a href="https://github.com/Dineshwev/hidden-open-source-tools" target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/80 transition hover:bg-white/10">Project Repo</a>
-              <a href="mailto:dineshwev.tcr@gmail.com" className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-xs font-semibold text-cyan-400 transition hover:bg-cyan-400/20">Email Me</a>
+              <a href="https://github.com/Dineshwev" target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-[#eceef2]/80 transition hover:bg-white/10">GitHub</a>
+              <a href="https://github.com/Dineshwev/hidden-open-source-tools" target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-[#eceef2]/80 transition hover:bg-white/10">Project Repo</a>
+              <a href="https://www.linkedin.com/in/dinesh-regar-038643331" target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-[#eceef2]/80 transition hover:bg-white/10">LinkedIn</a>
+              <a href="mailto:dineshwev.tcr@gmail.com" className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-xs font-semibold text-sky-300 transition hover:bg-cyan-400/20">Email Me</a>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
+      <section className="border-t border-white/10 pt-6">
         <p className="text-xs uppercase tracking-[0.26em] text-white/45">Explore resources</p>
         <h2 className="mt-2 text-xl text-white">Developer discovery routes</h2>
         <div className="mt-4 flex flex-wrap gap-3">

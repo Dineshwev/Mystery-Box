@@ -112,21 +112,18 @@ export default function ScannableToolOverview({
             }`}
           >
             <div
-              className="prose prose-invert max-w-none text-sm sm:text-base leading-relaxed
-                prose-headings:text-white prose-headings:font-display prose-headings:font-semibold
+              className="prose prose-invert max-w-none text-[15px] sm:text-base
+                prose-headings:text-[#eceef2] prose-headings:font-display prose-headings:font-semibold
                 prose-h2:text-lg prose-h2:mt-5 prose-h2:mb-2
                 prose-h3:text-base prose-h3:mt-4 prose-h3:mb-1.5
-                prose-p:text-white/75 prose-p:leading-relaxed prose-p:my-2.5
-                prose-li:text-white/75 prose-li:my-1
-                prose-strong:text-white prose-strong:font-semibold
-                prose-code:text-cyan-300 prose-code:bg-white/5 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-xs
-                prose-pre:bg-slate-900 prose-pre:border prose-pre:border-white/10 prose-pre:rounded-xl
-                prose-a:text-cyan-400 prose-a:no-underline hover:prose-a:text-cyan-300"
+                prose-p:my-2.5
+                prose-pre:bg-[#16171a] prose-pre:border prose-pre:border-white/10 prose-pre:rounded-xl
+                prose-a:text-sky-300 prose-a:no-underline hover:prose-a:text-sky-200"
               dangerouslySetInnerHTML={{ __html: renderedHtml }}
             />
 
             {isLongOverview && !expanded && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#070707] via-[#070707]/85 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#111214] via-[#111214]/85 to-transparent" />
             )}
           </div>
 

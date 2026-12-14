@@ -62,8 +62,12 @@ const HEAVY_SLUGS = new Set([
   "nextcloud",
 ]);
 
-function detectProfile(slug: string, language?: string | null): "light" | "standard" | "heavy" {
+const AI_LLM_REGEX =
+  /ollama|vllm|localai|open-?webui|llama|lm-?studio|kobold|comfyui|stable-?diffusion|whisper|ragflow|anythingllm|text-generation|invokeai|automatic1111|tabby|private-?gpt|gpt4all/;
+
+function detectProfile(slug: string, language?: string | null): "ai_llm" | "light" | "standard" | "heavy" {
   const s = slug.toLowerCase();
+  if (AI_LLM_REGEX.test(s)) return "ai_llm";
   if (HEAVY_SLUGS.has(s)) return "heavy";
   if (LIGHTWEIGHT_SLUGS.has(s)) return "light";
   const lang = (language || "").toLowerCase();
@@ -73,10 +77,60 @@ function detectProfile(slug: string, language?: string | null): "light" | "stand
 
 function buildTiers(
   toolName: string,
-  profile: "light" | "standard" | "heavy",
+  profile: "ai_llm" | "light" | "standard" | "heavy",
   saasSlug?: string | null
 ): TierSpec[] {
   const pricing = saasSlug ? VERIFIED_SAAS_PRICING[saasSlug] : undefined;
+
+  if (profile === "ai_llm") {
+    return [
+      {
+        key: "solo",
+        label: "Solo / Local (7B–8B)",
+        audience: "1–5 users · Q4 quantized",
+        vcpu: "4 vCPU (or 8–12 GB VRAM GPU)",
+        vcpuPct: 45,
+        ram: "16 GB RAM",
+        ramPct: 50,
+        storage: "50 GB NVMe",
+        storagePct: 40,
+        hetzner: 14.9,
+        digitalOcean: 48,
+        aws: 62,
+        opsTip: `Running 7B–8B models in ${toolName} requires at least 16 GB RAM for CPU inference (a 2 GB VPS will OOM immediately). For fast tokens/sec, attach an 8–12 GB VRAM GPU.`,
+      },
+      {
+        key: "startup",
+        label: "Startup Team (13B–32B)",
+        audience: "5–25 users · concurrent",
+        vcpu: "8 vCPU + 24 GB VRAM GPU",
+        vcpuPct: 75,
+        ram: "32 GB RAM",
+        ramPct: 75,
+        storage: "100 GB NVMe",
+        storagePct: 68,
+        hetzner: 27.9,
+        digitalOcean: 96,
+        aws: 124,
+        opsTip: `CPU-only prices shown; for low-latency team usage with ${toolName}, pair with a 24 GB VRAM GPU (RTX 4090 / L4) and NVMe storage for fast model loading.`,
+      },
+      {
+        key: "production",
+        label: "Production (70B / Multi-Model)",
+        audience: "25–200+ users",
+        vcpu: "16 vCPU + 48–80 GB GPU",
+        vcpuPct: 95,
+        ram: "64 GB RAM",
+        ramPct: 95,
+        storage: "250 GB NVMe",
+        storagePct: 92,
+        hetzner: 55.9,
+        digitalOcean: 192,
+        aws: 248,
+        opsTip: `For production 70B+ models or concurrent streaming in ${toolName}, deploy on dedicated A100/L40S GPU nodes behind a reverse proxy with request queueing.`,
+      },
+    ];
+  }
 
   if (profile === "light") {
     return [

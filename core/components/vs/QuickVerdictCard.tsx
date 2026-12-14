@@ -23,15 +23,49 @@ function cleanLine(text: string): string {
 function extractVerdict(markdown: string, toolName: string): string | null {
   if (!markdown || !toolName) return null;
   const escaped = escapeRegExp(toolName.trim());
-  const regex = new RegExp(
+
+  // Prefer searching inside "## Quick Verdict" if present
+  const qvMatch = markdown.match(/##\s+Quick Verdict[^\n]*\n([\s\S]*?)(?=\n##\s+|$)/i);
+  const scope = qvMatch?.[1] || markdown;
+
+  // 1. Bullet-list block format: "**Choose Tool if...**\n- item 1\n- item 2"
+  const blockRegex = new RegExp(
+    `(?:^|\\n)\\s*(?:\\*\\*|#{3,4}\\s+)?(?:choose|pick|go with|use)\\s+${escaped}[^\\n]*\\n((?:\\s*[-*•]\\s+[^\\n]+\\n?){1,3})`,
+    "i"
+  );
+  const blockMatch = scope.match(blockRegex);
+  if (blockMatch?.[1]) {
+    const bullets = blockMatch[1]
+      .split(/\r?\n/)
+      .map((l) => cleanLine(l))
+      .filter((l) => l.length >= 12);
+    if (bullets.length > 0) {
+      return bullets.slice(0, 2).join(" ");
+    }
+  }
+
+  // 2. Inline colon format: "Choose Tool if: ..."
+  const colonRegex = new RegExp(
     `(?:choose|pick|go with|use)\\s+${escaped}[^:\\n]*:\\s*([^\\n]+)`,
     "i"
   );
-  const match = markdown.match(regex);
-  if (match?.[1]) {
-    const cleaned = cleanLine(match[1]);
+  const colonMatch = scope.match(colonRegex);
+  if (colonMatch?.[1]) {
+    const cleaned = cleanLine(colonMatch[1]);
     if (cleaned.length >= 20) return cleaned;
   }
+
+  // 3. Inline "Choose Tool if you ..." sentence format
+  const sentenceRegex = new RegExp(
+    `(?:^|\\n)\\s*[-*•]?\\s*(?:\\*\\*)?(?:choose|pick)\\s+${escaped}\\s+if\\s+([^\\n]+)`,
+    "i"
+  );
+  const sentenceMatch = scope.match(sentenceRegex);
+  if (sentenceMatch?.[1]) {
+    const cleaned = cleanLine(sentenceMatch[1]);
+    if (cleaned.length >= 20) return cleaned;
+  }
+
   return null;
 }
 

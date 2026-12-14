@@ -36,23 +36,23 @@ const dmcaSchema = {
 
 export default function DmcaPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-10 px-6 py-20">
+    <div className="mx-auto max-w-4xl space-y-10 px-4 py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dmcaSchema) }} />
 
       <div className="space-y-4">
-        <p className="text-xs uppercase tracking-[0.35em] text-cyan-200/80">DMCA Notice</p>
-        <h1 className="font-display text-4xl font-bold text-white md:text-5xl">Digital Millennium Copyright Act Procedure</h1>
-        <p className="max-w-3xl text-white/70 leading-relaxed text-lg">
+        <p className="text-xs uppercase tracking-[0.35em] text-sky-300/80">DMCA Notice</p>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-[#eceef2] md:text-4xl">Digital Millennium Copyright Act Procedure</h1>
+        <p className="max-w-3xl text-[#c2c6d0] leading-relaxed text-lg">
           The Cloud Rain respects intellectual property rights. This page explains the DMCA process for reporting infringement and for responding if your content was removed by mistake.
         </p>
-        <p className="max-w-3xl text-white/65 leading-relaxed text-sm">
+        <p className="max-w-3xl text-[#c2c6d0] leading-relaxed text-sm">
           This DMCA policy outlines the required notice format, counter-notice requirements, and review standards used by The Cloud Rain. Clear, complete submissions help us resolve copyright disputes faster and more accurately.
         </p>
       </div>
 
-      <div className="space-y-8 text-white/70 leading-relaxed">
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">1. Filing a Takedown Notice</h2>
+      <div className="space-y-8 text-[#c2c6d0] leading-relaxed">
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">1. Filing a Takedown Notice</h2>
           <p className="text-sm leading-relaxed">
             If you believe your copyrighted work appears on the platform without permission, send a written takedown notice to our designated contact including all of the items below:
           </p>
@@ -69,8 +69,8 @@ export default function DmcaPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">2. Filing a Counter-Notification</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">2. Filing a Counter-Notification</h2>
           <p className="text-sm leading-relaxed">
             If you believe your content was removed by mistake or misidentification, you may submit a counter-notice. To be effective, a Counter-Notification must be a written communication provided to our designated agent that includes:
           </p>
@@ -85,8 +85,8 @@ export default function DmcaPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">3. Repeat Infringer Policy</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">3. Repeat Infringer Policy</h2>
           <p className="text-sm leading-relaxed">
             In accordance with the DMCA and other applicable legal frameworks, The Cloud Rain maintains a strict repeat-infringer policy. Users whose accounts are found to repeatedly abuse our networks to distribute illicit or plagiarized material will have their accounts terminated without appeal or refund.
           </p>
@@ -95,8 +95,8 @@ export default function DmcaPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">4. Notice Review Timeline</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">4. Notice Review Timeline</h2>
           <p className="text-sm leading-relaxed">
             We review complete notices in the order received. Response time may vary based on volume and evidence quality, but complete claims with precise URLs, ownership proof, and contact details are prioritized.
           </p>
@@ -108,8 +108,8 @@ export default function DmcaPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">5. Misrepresentation and False Claims</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">5. Misrepresentation and False Claims</h2>
           <p className="text-sm leading-relaxed">
             Submitting knowingly false or misleading infringement claims can result in legal consequences. Please ensure all statements are accurate and submitted in good faith.
           </p>
@@ -118,8 +118,8 @@ export default function DmcaPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">6. Evidence Tips for Faster Resolution</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">6. Evidence Tips for Faster Resolution</h2>
           <ul className="list-disc pl-5 mt-3 space-y-2 text-sm">
             <li>Include exact URLs for each infringing page.</li>
             <li>Provide links to your original work and publication timestamps.</li>
@@ -131,8 +131,8 @@ export default function DmcaPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">7. Temporary Restrictions During Review</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">7. Temporary Restrictions During Review</h2>
           <p className="text-sm leading-relaxed">
             While a claim is being reviewed, we may temporarily disable a listing, limit download access, remove a page from discovery surfaces, or internally annotate the content for moderation review. Temporary restriction does not automatically mean the claim has been finally accepted.
           </p>
@@ -141,17 +141,17 @@ export default function DmcaPage() {
           </p>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-white">8. Designated Agent Contact</h2>
+        <section className="border-t border-white/10 pt-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#eceef2]">8. Designated Agent Contact</h2>
           <p className="text-sm leading-relaxed">
             Please direct all official DMCA requests, complaints, and counter-notices exclusively to:
           </p>
-          <a href="mailto:support@thecloudrain.org" className="mt-3 inline-block font-semibold text-cyan-300 hover:text-cyan-200 transition">
-            support@thecloudrain.org
+          <a href="mailto:dineshwev.tcr@gmail.com" className="mt-3 inline-block font-semibold text-sky-300 hover:text-sky-200 transition">
+            dineshwev.tcr@gmail.com
           </a>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-8">
+        <section className="border-t border-white/10 pt-6">
           <p className="text-xs uppercase tracking-[0.24em] text-white/45">Related legal pages</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link href="/copyright" className="rounded-full border border-white/20 px-4 py-2 text-sm text-white/90">Copyright Policy</Link>

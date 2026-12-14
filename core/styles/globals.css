@@ -34,20 +34,20 @@
 }
 
 :root.dark {
-  --bg-base: #0d0f12;
-  --bg-elevated: #14171c;
+  --bg-base: #111214;
+  --bg-elevated: #18191c;
   --surface-glass: rgba(255, 255, 255, 0.03);
   --surface-border: rgba(255, 255, 255, 0.09);
-  --text-primary: #f4f5f7;
-  --text-secondary: rgba(244, 245, 247, 0.68);
+  --text-primary: #eceef2;
+  --text-secondary: #b4b8c2;
   --brand-cyan: #7dd3fc;
   --brand-blue: #94a3b8;
   --brand-orange: #cbd5e1;
-  --bg-layer-1: radial-gradient(64rem 28rem at 50% -12%, rgba(255, 255, 255, 0.045), transparent 65%);
-  --bg-layer-2: radial-gradient(48rem 24rem at 85% -15%, rgba(56, 189, 248, 0.035), transparent 60%);
-  --bg-layer-3: linear-gradient(180deg, rgba(13, 15, 18, 0) 0%, rgba(13, 15, 18, 1) 100%);
-  --bg-layer-4: linear-gradient(180deg, #0d0f12 0%, #0d0f12 100%);
-  --nav-bg: rgba(13, 15, 18, 0.88);
+  --bg-layer-1: radial-gradient(64rem 28rem at 50% -12%, rgba(255, 255, 255, 0.035), transparent 65%);
+  --bg-layer-2: radial-gradient(48rem 24rem at 85% -15%, rgba(56, 189, 248, 0.025), transparent 60%);
+  --bg-layer-3: linear-gradient(180deg, rgba(17, 18, 20, 0) 0%, rgba(17, 18, 20, 1) 100%);
+  --bg-layer-4: linear-gradient(180deg, #111214 0%, #111214 100%);
+  --nav-bg: rgba(17, 18, 20, 0.9);
   --nav-border: rgba(255, 255, 255, 0.09);
   --nav-text: #f4f5f7;
   --nav-muted: rgba(244, 245, 247, 0.66);
@@ -261,7 +261,7 @@ body {
 }
 
 body {
-  background-color: #000000 !important;
+  background-color: #111214 !important;
 }
 
 .card-elevated {
@@ -306,4 +306,40 @@ body {
   .animate-flow-dash {
     animation: none;
   }
+}
+
+/* Global editorial Markdown typography — calm, human-edited reading feel */
+.prose :not(pre) > code {
+  color: #dfe3ec !important;
+  background-color: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-weight: 400 !important;
+  font-size: 0.92em !important;
+}
+
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: none !important;
+}
+
+.prose strong {
+  color: #eceef2 !important;
+  font-weight: 500 !important;
+}
+
+.prose p,
+.prose li {
+  color: #c2c6d0;
+  line-height: 1.75;
+}
+
+.prose li {
+  margin-top: 0.55rem;
+  margin-bottom: 0.55rem;
+}
+
+.prose ul > li::marker,
+.prose ol > li::marker {
+  color: rgba(255, 255, 255, 0.3);
 }

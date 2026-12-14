@@ -11,6 +11,7 @@ on:
         type: choice
         options:
           - all
+          - github-trending
           - awesome-selfhosted
           - free-for-dev
           - awesome-cli-apps
@@ -44,6 +45,7 @@ jobs:
       - name: Run scrape-awesome-lists
         working-directory: core
         env:
+          GITHUB_TOKEN: ${{ secrets.GH_REFRESH_TOKEN }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |

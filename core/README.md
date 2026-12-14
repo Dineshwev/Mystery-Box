@@ -96,7 +96,7 @@ Copy `.env.example` to `.env.local` and fill in the following:
 | Variable | Description |
 | :--- | :--- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase Project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Admin key for server-side database access |
+| `SUPABASE_SERVICE_ROLE_KEY` |  Admin key for server-side database access |
 | `ADMIN_SECRET` | Master password for the Admin Panel |
 | `ADMIN_PANEL_ROUTE_SECRET` | The multi-segment "hidden" path (e.g., `a/b/c/d`) |
 

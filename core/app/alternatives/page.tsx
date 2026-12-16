@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdmin } from "@/lib/backend_lib/supabase-server";
 import AlternativesListingClient from "./AlternativesListingClient";
-export const revalidate = 3600;
+export const revalidate = 86400;
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {

@@ -3,7 +3,7 @@ import { getSiteUrl } from "@/lib/site-url";
 import { cleanToolMarkdownContent } from "@/lib/clean-tool-content";
 import { dedupeToolRowsBySlug } from "@/lib/tool-records";
 
-export const revalidate = 3600; // 1 hour cache
+export const revalidate = 86400; // 24 hour cache
 
 function escapeXml(unsafe: string): string {
   return unsafe

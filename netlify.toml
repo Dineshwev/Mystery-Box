@@ -12,3 +12,21 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+[[headers]]
+  for = "/.well-known/traffic-advice"
+  [headers.values]
+    Content-Type = "application/trafficadvice+json"
+    Cache-Control = "public, max-age=86400"
+
+[[redirects]]
+  from = "/free-tools/category/*"
+  to = "/free-tools"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/free-tools/page/*"
+  to = "/free-tools"
+  status = 301
+  force = true

@@ -1,17 +1,20 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getSiteUrl } from "@/lib/site-url";
-import { getAdmin } from "@/lib/backend_lib/supabase-server";
-import { dedupeToolRowsBySlug } from "@/lib/tool-records";
+import { getApprovedToolsCatalog } from "@/lib/cached-catalog";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import {
   CATEGORIES_DATA,
   getAllCategorySlugs,
   getCategoryMeta,
 } from "@/lib/categories";
+import { findMatchingBestGuides } from "@/lib/best-guides";
 import CategoryPageClient from "./CategoryPageClient";
 
-export const revalidate = 3600;
+// Category listings are fixed public catalog pages; refresh daily and 404 unknown slugs statically.
+export const revalidate = 86400;
+export const dynamicParams = false;
 
 interface CategoryPageProps {
   params: {
@@ -89,17 +92,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   }
 
   const siteUrl = getSiteUrl().replace(/\/$/, "");
-  const supabase = getAdmin();
-
-  let allApprovedTools: any[] = [];
-  try {
-    const { data } = await supabase
-      .from("open_source_tools")
-      .select("id, name, slug, description, category, url, logo_url, github_stars")
-      .or("status.eq.approved,status.eq.APPROVED")
-      .order("github_stars", { ascending: false, nullsFirst: false });
-    if (data) allApprovedTools = dedupeToolRowsBySlug(data);
-  } catch {}
+  const allApprovedTools = await getApprovedToolsCatalog();
 
   // Filter tools for this category
   const matchingTools = allApprovedTools.filter((t) => {
@@ -126,6 +119,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       label: m.label,
       icon: m.icon,
     };
+  });
+
+  const matchingBestGuides = findMatchingBestGuides({
+    category: categoryMeta.label,
+    text: `${categoryMeta.description} ${categoryMeta.keywords.join(" ")}`,
+    toolNames: tools.slice(0, 8).map((t) => t.name),
+    limit: 3,
   });
 
   // Structured Data
@@ -209,6 +209,35 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         tools={tools}
         allCategories={allCategoriesNav}
       />
+
+      {matchingBestGuides.length > 0 && (
+        <section className="border-t border-white/10 pt-6 space-y-3">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45">
+            Related {categoryMeta.label} Buyer Guides
+          </p>
+          <div className="divide-y divide-white/[0.08]">
+            {matchingBestGuides.map((guide) => (
+              <Link
+                key={guide.slug}
+                href={guide.href}
+                className="group flex flex-col gap-1 py-3 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <span className="text-sm font-semibold text-[#eceef2] transition-colors group-hover:text-sky-300">
+                    {guide.title}
+                  </span>
+                  <p className="mt-0.5 text-xs text-white/55 line-clamp-1">
+                    {guide.summary}
+                  </p>
+                </div>
+                <span className="shrink-0 text-xs font-medium text-sky-300/90 group-hover:translate-x-0.5 transition-transform">
+                  Read guide →
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

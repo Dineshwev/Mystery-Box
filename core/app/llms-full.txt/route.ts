@@ -3,7 +3,7 @@ import { getSiteUrl } from "@/lib/site-url";
 import { dedupeToolRowsBySlug } from "@/lib/tool-records";
 import { cleanToolMarkdownContent } from "@/lib/clean-tool-content";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 function cleanDescription(text: string): string {
   return cleanToolMarkdownContent(text)

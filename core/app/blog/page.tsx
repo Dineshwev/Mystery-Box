@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { getSiteUrl } from "@/lib/site-url";
 import { getAdmin } from "@/lib/backend_lib/supabase-server";
 import { BEST_TOOL_GUIDES } from "@/lib/best-guides";
 import { getToolLogoSrc } from "@/lib/tool-visuals";
 import NewsletterSignup from "@/components/NewsletterSignup";
+import BlogGuidesClient, { type BlogGuideCard } from "./BlogGuidesClient";
 
-export const revalidate = 3600;
+// Published guides do not require hourly server regeneration.
+export const revalidate = 86400;
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
@@ -69,6 +71,12 @@ export default async function BlogIndexPage() {
       .slice(0, 4);
   };
 
+  const guideCards: BlogGuideCard[] = BEST_TOOL_GUIDES.map((guide, index) => ({
+    ...guide,
+    stackIcons: resolveGuideIcons(guide.topTools),
+    isFeatured: index < 4,
+  }));
+
   const blogSchema = {
     "@context": "https://schema.org",
     "@type": "Blog",
@@ -124,71 +132,8 @@ export default async function BlogIndexPage() {
         </p>
       </header>
 
-      {/* Buyer Guides Grid with Verified Stack Logos */}
-      <section className="grid grid-cols-1 gap-5 border-t border-white/10 pt-8 md:grid-cols-2">
-        {BEST_TOOL_GUIDES.map((guide, index) => {
-          const stackIcons = resolveGuideIcons(guide.topTools);
-          return (
-            <Link
-              key={guide.slug}
-              href={guide.href}
-              className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-[#14171c] p-6 transition-colors hover:border-white/25"
-            >
-              <div>
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-300/85">
-                      {guide.category}
-                    </span>
-                    {index < 4 && (
-                      <span className="rounded border border-emerald-400/25 bg-emerald-400/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">
-                        Featured
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-[11px] text-white/40">2026 Guide</span>
-                </div>
-
-                <h2 className="font-display text-xl font-bold text-white transition group-hover:text-sky-300">
-                  {guide.title}
-                </h2>
-
-                <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-white/60">
-                  {guide.summary}
-                </p>
-              </div>
-
-              <div className="mt-5 pt-4 border-t border-white/[0.06] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  {stackIcons.length > 0 && (
-                    <div className="flex -space-x-1.5 shrink-0">
-                      {stackIcons.map((icon) => (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          key={icon.name}
-                          src={icon.src}
-                          alt={`${icon.name} logo`}
-                          width={22}
-                          height={22}
-                          loading="lazy"
-                          className="h-5.5 w-5.5 rounded-full border border-[#0d0f12] bg-[#0d0f12] p-0.5 object-contain"
-                        />
-                      ))}
-                    </div>
-                  )}
-                  <div className="text-xs truncate">
-                    <span className="text-white/40">Stack: </span>
-                    <span className="font-medium text-white/80">{guide.topTools}</span>
-                  </div>
-                </div>
-                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-sky-300 transition group-hover:text-white">
-                  Read <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </div>
-            </Link>
-          );
-        })}
-      </section>
+      {/* Paginated Buyer Guides Grid with Verified Stack Logos */}
+      <BlogGuidesClient guides={guideCards} />
 
       {/* Weekly Self-Hosted Email Digest Signup */}
       <NewsletterSignup variant="card" source="blog" />

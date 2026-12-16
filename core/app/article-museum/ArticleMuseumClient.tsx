@@ -5,6 +5,9 @@ import Link from "next/link";
 import { ChevronRight, Scale, Search, ShieldCheck, Star, X } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import NewsletterSignup from "@/components/NewsletterSignup";
+import PaginationBar from "@/components/ui/PaginationBar";
+
+const ARTICLES_PER_PAGE = 10;
 
 type SortOption = "latest" | "oldest" | "a-z" | "z-a";
 
@@ -79,6 +82,7 @@ export default function ArticleMuseumClient({
   const [sortOption, setSortOption] = useState<SortOption>("latest");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string>("all");
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Support /article-museum?search=... client-side so the Server Component stays Static/ISR
   useEffect(() => {
@@ -133,9 +137,17 @@ export default function ArticleMuseumClient({
     return list;
   }, [articles, searchQuery, selectedTag, sortOption]);
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedTag, sortOption]);
+
   const isFiltered = Boolean(searchQuery.trim()) || selectedTag !== "all" || sortOption !== "latest";
-  const featuredArticle = !isFiltered && filteredAndSorted.length > 0 ? filteredAndSorted[0] : null;
-  const gridArticles = featuredArticle ? filteredAndSorted.slice(1) : filteredAndSorted;
+  const featuredArticle = !isFiltered && currentPage === 1 && filteredAndSorted.length > 0 ? filteredAndSorted[0] : null;
+  const gridPool = !isFiltered && filteredAndSorted.length > 0 ? filteredAndSorted.slice(1) : filteredAndSorted;
+  const totalPages = Math.max(1, Math.ceil(gridPool.length / ARTICLES_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ARTICLES_PER_PAGE;
+  const gridArticles = gridPool.slice(startIndex, startIndex + ARTICLES_PER_PAGE);
 
   return (
     <div className="space-y-8 pb-16">
@@ -436,6 +448,13 @@ export default function ArticleMuseumClient({
           })
         )}
       </section>
+
+      <PaginationBar
+        currentPage={safePage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+        ariaLabel="Deep dives pagination"
+      />
 
       {/* Weekly Self-Hosted Email Digest Signup */}
       <NewsletterSignup variant="card" source="article-museum" />

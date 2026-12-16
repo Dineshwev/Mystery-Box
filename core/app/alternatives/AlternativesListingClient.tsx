@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, Calculator, Check, Search, ShieldCheck } from "lucide-react";
 import { VERIFIED_SAAS_PRICING } from "@/lib/pricing-data";
 import { getSaasLogoSrc } from "@/lib/tool-visuals";
+import PaginationBar from "@/components/ui/PaginationBar";
+
+const ALTERNATIVES_PER_PAGE = 18;
 
 function SaasLogo({ slug, name, pricingUrl }: { slug: string; name: string; pricingUrl?: string }) {
   const [failed, setFailed] = useState(false);
@@ -78,6 +81,11 @@ export default function AlternativesListingClient({ alternatives }: Alternatives
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortBy, setSortBy] = useState<SortOption>("az");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, selectedCategory, sortBy]);
 
   const categories = useMemo(() => ["All", ...Object.keys(CATEGORY_MAP)], []);
 
@@ -114,6 +122,11 @@ export default function AlternativesListingClient({ alternatives }: Alternatives
 
     return result;
   }, [alternatives, search, selectedCategory, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / ALTERNATIVES_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ALTERNATIVES_PER_PAGE;
+  const paginatedAlternatives = filteredAndSorted.slice(startIndex, startIndex + ALTERNATIVES_PER_PAGE);
 
   return (
     <div className="space-y-8">
@@ -158,7 +171,12 @@ export default function AlternativesListingClient({ alternatives }: Alternatives
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/5">
           {categories.map((cat) => {
             const isSelected = selectedCategory === cat;
-            return (
+            const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / ALTERNATIVES_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ALTERNATIVES_PER_PAGE;
+  const paginatedAlternatives = filteredAndSorted.slice(startIndex, startIndex + ALTERNATIVES_PER_PAGE);
+
+  return (
               <button
                 key={cat}
                 type="button"
@@ -213,7 +231,14 @@ export default function AlternativesListingClient({ alternatives }: Alternatives
       </div>
 
       <div className="flex items-center justify-between text-xs text-white/50">
-        <p>Showing <span className="font-semibold text-white">{filteredAndSorted.length}</span> SaaS alternative hubs</p>
+        <p>
+          Showing{" "}
+          <span className="font-semibold text-white">
+            {filteredAndSorted.length === 0 ? 0 : startIndex + 1}–
+            {Math.min(startIndex + ALTERNATIVES_PER_PAGE, filteredAndSorted.length)}
+          </span>{" "}
+          of {filteredAndSorted.length} SaaS alternative hubs
+        </p>
         <span className="text-[11px] text-white/40">Verified GitHub telemetry &amp; Docker self-hosting guides</span>
       </div>
 
@@ -232,11 +257,17 @@ export default function AlternativesListingClient({ alternatives }: Alternatives
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredAndSorted.map((alt) => {
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {paginatedAlternatives.map((alt) => {
             const pricingModel = VERIFIED_SAAS_PRICING[alt.saas_slug.toLowerCase()];
 
-            return (
+            const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / ALTERNATIVES_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ALTERNATIVES_PER_PAGE;
+  const paginatedAlternatives = filteredAndSorted.slice(startIndex, startIndex + ALTERNATIVES_PER_PAGE);
+
+  return (
               <Link
                 key={alt.id}
                 href={`/alternatives/${alt.saas_slug}`}
@@ -274,6 +305,14 @@ export default function AlternativesListingClient({ alternatives }: Alternatives
               </Link>
             );
           })}
+          </div>
+
+          <PaginationBar
+            currentPage={safePage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            ariaLabel="Alternatives pagination"
+          />
         </div>
       )}
     </div>

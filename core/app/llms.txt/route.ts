@@ -1,7 +1,7 @@
 import { getAdmin } from "@/lib/backend_lib/supabase-server";
 import { getSiteUrl } from "@/lib/site-url";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export async function GET() {
   const siteUrl = getSiteUrl().replace(/\/$/, "");

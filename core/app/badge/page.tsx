@@ -5,7 +5,7 @@ import { dedupeToolRowsBySlug } from "@/lib/tool-records";
 import { isValidSlug } from "@/lib/seo/metadata-text";
 import BadgeGeneratorClient from "./BadgeGeneratorClient";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {

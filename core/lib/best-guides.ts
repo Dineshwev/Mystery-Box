@@ -104,7 +104,7 @@ export const BEST_TOOL_GUIDES: BestGuideItem[] = [
     title: "Best Open-Source Analytics & Product Telemetry Tools (2026)",
     category: "Analytics & Telemetry",
     summary:
-      "Privacy-first, self-hosted replacements for Mixpanel and Google Analytics without cookie banners or MTU overage bills.",
+      "Privacy-first, self-hosted product analytics and cookieless web telemetry replacing Mixpanel and Google Analytics without MTU overage bills.",
     topTools: "PostHog, Plausible, Umami, Matomo, Countly",
   },
   {
@@ -113,8 +113,8 @@ export const BEST_TOOL_GUIDES: BestGuideItem[] = [
     title: "Best Open-Source API Testing Tools (Postman Alternatives)",
     category: "API & Developer Tools",
     summary:
-      "Self-hosted browser workspaces, offline Git-native clients, and API gateways without forced Postman cloud accounts.",
-    topTools: "Hoppscotch, DreamFactory, Tyk, LocalStack, n8n",
+      "Offline Git-native API clients, self-hosted browser workspaces, and load testing tools without forced Postman cloud accounts.",
+    topTools: "Bruno, Hoppscotch, Insomnia, Grafana k6",
   },
   {
     slug: "best-open-source-website-change-detection-tools",
@@ -203,8 +203,8 @@ export const BEST_TOOL_GUIDES: BestGuideItem[] = [
     title: "Best Open-Source Headless CMS & Publishing Platforms (2026)",
     category: "CMS & Publishing",
     summary:
-      "Structured content modeling, editorial blogs, and collaborative wikis with full database ownership.",
-    topTools: "Strapi, Ghost, Halo, BookStack, Docmost",
+      "Structured content modeling, API-first headless CMS backends, and publishing platforms with full database ownership.",
+    topTools: "Strapi, Payload CMS, Directus, Ghost, Halo",
   },
   {
     slug: "best-open-source-search-engines",
@@ -243,3 +243,84 @@ export const BEST_TOOL_GUIDES: BestGuideItem[] = [
     topTools: "Listmonk, Mautic, Ghost, Formbricks",
   },
 ];
+
+const GUIDE_KEYWORDS: Record<string, string[]> = {
+  "best-crm-for-agencies": ["crm", "sales pipeline", "client portal", "hubspot", "salesforce", "twenty", "espocrm", "suitecrm"],
+  "best-project-management-for-startups": ["project management", "issue track", "sprint", "kanban", "jira", "linear", "asana", "plane", "vikunja", "huly"],
+  "best-crm-for-government": ["government", "public sector", "civicrm", "corteza", "constituent"],
+  "best-devops-monitoring-tools": ["monitoring", "observability", "apm", "opentelemetry", "prometheus", "grafana", "uptime", "signoz", "netdata", "datadog"],
+  "best-self-hosted-apps-for-homelab": ["homelab", "photo backup", "media server", "jellyfin", "immich", "nextcloud", "self-hosted"],
+  "best-open-source-ai-tools-for-developers": ["llm", "local ai", "rag", "ollama", "vllm", "open webui", "dify", "langfuse", "ai agent", "inference"],
+  "best-note-taking-apps-for-privacy": ["note-taking", "notes", "markdown", "wiki", "pkm", "knowledge base", "notion", "obsidian", "logseq", "joplin", "appflowy", "affine", "outline"],
+  "best-authentication-tools-for-saas": ["authentication", "identity", "oidc", "saml", "sso", "oauth", "auth0", "clerk", "keycloak", "authentik", "zitadel", "supertokens"],
+  "best-internal-tool-builders": ["internal tool", "admin panel", "low-code", "retool", "appsmith", "tooljet", "budibase"],
+  "best-workflow-automation-tools": ["workflow", "automation", "zapier", "n8n", "activepieces", "windmill", "trigger.dev", "node-red", "pipeline"],
+  "best-open-source-analytics-tools": ["analytics", "telemetry", "google analytics", "mixpanel", "posthog", "plausible", "umami", "matomo", "countly", "page pulse"],
+  "best-open-source-api-testing-tools": ["api testing", "api client", "postman", "bruno", "hoppscotch", "insomnia", "k6", "rest client", "graphql client"],
+  "best-open-source-website-change-detection-tools": ["change detection", "webpage diff", "website monitor", "changedetection", "gatus", "healthchecks"],
+  "best-open-source-log-management-tools": ["log management", "logging", "elk", "elasticsearch", "openobserve", "zincsearch", "loki", "victoriametrics"],
+  "best-open-source-social-media-schedulers": ["social media", "scheduler", "buffer", "hootsuite", "postiz", "mixpost"],
+  "best-open-source-document-signing-tools": ["document signing", "e-signature", "esign", "docusign", "docuseal", "documenso", "opensign", "pdf"],
+  "best-open-source-paas-platforms": ["paas", "vercel", "heroku", "deployment", "coolify", "dokploy", "caprover", "dokku", "portainer"],
+  "best-open-source-database-guis-and-airtable-alternatives": ["airtable", "spreadsheet", "database gui", "nocodb", "baserow", "grist", "drawdb"],
+  "best-open-source-password-managers": ["password manager", "secrets manager", "vault", "1password", "lastpass", "bitwarden", "vaultwarden", "passbolt", "infisical"],
+  "best-open-source-business-intelligence-tools": ["business intelligence", "bi tool", "tableau", "looker", "metabase", "superset", "redash", "sql dashboard"],
+  "best-open-source-backend-as-a-service": ["baas", "backend-as-a-service", "firebase", "supabase", "appwrite", "pocketbase", "hasura", "trailbase"],
+  "best-open-source-headless-cms": ["headless cms", "cms", "contentful", "sanity", "strapi", "payload", "directus", "ghost", "halo"],
+  "best-open-source-search-engines": ["search engine", "vector database", "algolia", "pinecone", "meilisearch", "typesense", "qdrant", "chroma", "opensearch"],
+  "best-open-source-team-chat-apps": ["team chat", "slack", "discord", "matrix", "mattermost", "rocket.chat", "zulip", "element", "discourse"],
+  "best-open-source-customer-support-tools": ["customer support", "helpdesk", "ticketing", "zendesk", "intercom", "chatwoot", "zammad", "freescout"],
+  "best-open-source-email-marketing-tools": ["email marketing", "newsletter", "mailchimp", "listmonk", "mautic", "smtp", "ses"],
+};
+
+export function findMatchingBestGuides(options: {
+  toolNames?: string[];
+  category?: string;
+  text?: string;
+  limit?: number;
+}): BestGuideItem[] {
+  const { toolNames = [], category = "", text = "", limit = 2 } = options;
+  const normalizedTools = toolNames
+    .map((t) => t.toLowerCase().trim())
+    .filter((t) => t.length >= 2);
+  const haystack = `${category} ${text} ${normalizedTools.join(" ")}`.toLowerCase();
+
+  const scored = BEST_TOOL_GUIDES.map((guide) => {
+    let score = 0;
+    const guideTools = guide.topTools
+      .toLowerCase()
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    for (const toolName of normalizedTools) {
+      if (
+        guideTools.some(
+          (gt) => gt === toolName || gt.includes(toolName) || toolName.includes(gt)
+        )
+      ) {
+        score += 10;
+      }
+    }
+
+    const keywords = GUIDE_KEYWORDS[guide.slug] || [];
+    for (const kw of keywords) {
+      if (haystack.includes(kw)) {
+        score += kw.length >= 5 ? 4 : 3;
+      }
+    }
+
+    const guideCatLower = guide.category.toLowerCase();
+    if (category && (guideCatLower.includes(category.toLowerCase()) || category.toLowerCase().includes(guideCatLower))) {
+      score += 5;
+    }
+
+    return { guide, score };
+  })
+    .filter((item) => item.score >= 4)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((item) => item.guide);
+
+  return scored;
+}

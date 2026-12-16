@@ -1,9 +1,11 @@
+import { cache } from "react";
 import { getSiteUrl } from "@/lib/site-url";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAdmin } from "@/lib/backend_lib/supabase-server";
+import { getAlternativesLookupIndex } from "@/lib/cached-catalog";
 import { dedupeToolRowsBySlug } from "@/lib/tool-records";
 import { cleanSeoDescription, cleanSeoTitle, isValidSlug } from "@/lib/seo/metadata-text";
 import { cleanToolMarkdownContent } from "@/lib/clean-tool-content";
@@ -11,6 +13,7 @@ import { buildToolStructuredData } from "@/lib/seo/toolStructuredData";
 import { getReplacedSaaS } from "@/lib/saas-replacements-map";
 import { isNonContainerizedTool } from "@/lib/docker-specs";
 import { resolveCategorySlug } from "@/lib/categories";
+import { findMatchingBestGuides } from "@/lib/best-guides";
 import DockerQuickstart from "@/components/tools/DockerQuickstart";
 import ToolDetailActions from "@/components/tools/ToolDetailActions";
 import ToolStickyHeader from "@/components/tools/ToolStickyHeader";
@@ -33,7 +36,8 @@ import SponsorBanner from "@/components/SponsorBanner";
 import { BadgeCheck, ExternalLink, ChevronDown, CheckCircle2, XCircle, ThumbsUp, Ban } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
-export const revalidate = 3600;
+// Tool details change infrequently; refresh daily via ISR.
+export const revalidate = 86400;
 const siteUrl = getSiteUrl();
 
 type ToolRow = {
@@ -171,40 +175,7 @@ function extractGithubOwnerRepo(githubUrl: string) {
   }
 }
 
-async function fetchGithubStats(githubUrl: string): Promise<GitHubStats | null> {
-  const repoRef = extractGithubOwnerRepo(githubUrl);
-  if (!repoRef) return null;
-
-  try {
-    const response = await fetch(
-      `https://api.github.com/repos/${repoRef.owner}/${repoRef.repo}`,
-      {
-        headers: {
-          Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-          "X-GitHub-Api-Version": "2022-11-28",
-          Accept: "application/vnd.github+json",
-        },
-        next: { revalidate },
-      }
-    );
-    if (!response.ok) return null;
-
-    const data = await response.json();
-    const stars = Number(data?.stargazers_count || 0);
-    if (stars <= 0) return null;
-
-    return {
-      stars,
-      forks: Number(data?.forks_count || 0),
-      language: data?.language ? String(data.language) : null,
-      license: data?.license?.spdx_id ? String(data.license.spdx_id) : null,
-    };
-  } catch {
-    return null;
-  }
-}
-
-async function getToolBySlug(slug: string) {
+const getToolRecordBySlug = cache(async (slug: string): Promise<{ tool: ToolRow; rawRow: any } | null> => {
   try {
     const supabase = getAdmin();
     const { data, error } = await supabase
@@ -217,13 +188,15 @@ async function getToolBySlug(slug: string) {
 
     if (!error && Array.isArray(data) && data.length > 0) {
       const [preferred] = dedupeToolRowsBySlug(data);
-      if (preferred) return normalizeTool(preferred);
+      if (preferred) {
+        return { tool: normalizeTool(preferred), rawRow: preferred };
+      }
     }
     return null;
   } catch {
     return null;
   }
-}
+});
 
 export async function generateStaticParams() {
   try {
@@ -246,8 +219,9 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: ToolPageProps): Promise<Metadata> {
-  const tool = await getToolBySlug(params.slug);
-  if (!tool) return {};
+  const record = await getToolRecordBySlug(params.slug);
+  if (!record) return {};
+  const { tool } = record;
 
   const cleanCat = tool.category && !["other", "Developer Resource"].includes(tool.category)
     ? tool.category
@@ -256,23 +230,14 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
   let saasTarget: string | null = getReplacedSaaS(params.slug)?.saas || null;
   if (!saasTarget) {
     try {
-      const supabase = getAdmin();
-      const { data: altRows } = await supabase
-        .from("alternatives")
-        .select("saas_name, content")
-        .or("status.eq.approved,status.eq.published");
-
-      const matched = (altRows ?? []).find((alt: any) => {
-        const list = alt?.content?.alternatives;
-        if (!Array.isArray(list)) return false;
-        return list.some(
-          (item: any) =>
-            String(item?.slug || "").toLowerCase() === params.slug.toLowerCase() ||
-            String(item?.name || "").toLowerCase() === tool.name.toLowerCase()
-        );
-      });
+      const altIndex = await getAlternativesLookupIndex();
+      const slugLower = params.slug.toLowerCase();
+      const nameLower = tool.name.toLowerCase();
+      const matched = altIndex.find(
+        (alt) => alt.toolSlugs.includes(slugLower) || alt.toolNames.includes(nameLower)
+      );
       if (matched?.saas_name) {
-        saasTarget = String(matched.saas_name);
+        saasTarget = matched.saas_name;
       }
     } catch {
       // Non-blocking fallback
@@ -344,20 +309,9 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
 export default async function ToolSlugPage({ params }: ToolPageProps) {
   const supabaseAdmin = getAdmin();
 
-  const tool = await getToolBySlug(params.slug);
-  if (!tool) notFound();
-
-  // Fetch extra columns written by generate / refresh scripts
-  const { data: rawRows } = await supabaseAdmin
-    .from("open_source_tools")
-    .select(
-      "id, slug, logo_url, created_at, license, github_last_commit, github_checked_at, github_archived, deployment_info, pros, cons, best_for, not_for, key_features, integrations, pricing_info"
-    )
-    .eq("slug", params.slug)
-    .or("status.eq.approved,status.eq.APPROVED")
-    .order("created_at", { ascending: true })
-    .limit(20);
-  const [rawRow] = dedupeToolRowsBySlug(rawRows ?? []);
+  const record = await getToolRecordBySlug(params.slug);
+  if (!record) notFound();
+  const { tool, rawRow } = record;
 
   const dbLicense: string | null = rawRow?.license != null ? String(rawRow.license) : null;
   const dbLastCommit: string | null = rawRow?.github_last_commit != null ? String(rawRow.github_last_commit) : null;
@@ -415,20 +369,59 @@ export default async function ToolSlugPage({ params }: ToolPageProps) {
     );
   const categorySlug = resolveCategorySlug(tool.category);
   const mappedSaasReplacement = getReplacedSaaS(tool.slug);
+  const matchingBestGuides = findMatchingBestGuides({
+    toolNames: [tool.name, tool.slug],
+    category: tool.category,
+    text: `${tool.description} ${mappedSaasReplacement?.saas || ""}`,
+    limit: 2,
+  });
 
-  // Related vs comparisons (find any comparisons involving this tool)
+  // Related vs comparisons, alternatives index, featured article, and sidebar queries in parallel
   const cleanToolName = tool.name.replace(/community edition|server|ce/gi, "").trim();
   const baseSlug = tool.slug.replace(/-community-edition|-server/gi, "").trim();
   const slugNoHyphens = baseSlug.replace(/-/g, "");
 
-  const { data: rawRelatedVs } = await supabaseAdmin
-    .from("comparisons")
-    .select("slug, tool_a, tool_b")
-    .or(
-      `slug.ilike.%${baseSlug}%,slug.ilike.%${slugNoHyphens}%,tool_a.ilike.%${cleanToolName}%,tool_b.ilike.%${cleanToolName}%`
-    )
-    .eq("status", "published")
-    .limit(10);
+  const [
+    { data: rawRelatedVs },
+    altIndex,
+    { data: featuredArticle },
+    { data: categoryToolsCandidates },
+    { data: featuredSidebarRows },
+  ] = await Promise.all([
+    supabaseAdmin
+      .from("comparisons")
+      .select("slug, tool_a, tool_b")
+      .or(
+        `slug.ilike.%${baseSlug}%,slug.ilike.%${slugNoHyphens}%,tool_a.ilike.%${cleanToolName}%,tool_b.ilike.%${cleanToolName}%`
+      )
+      .eq("status", "published")
+      .limit(10),
+    getAlternativesLookupIndex(),
+    supabaseAdmin
+      .from("articles")
+      .select("slug, title, mystery_intro, read_time")
+      .or(`tool_name.ilike.%${tool.name}%,slug.ilike.%${params.slug}%`)
+      .eq("is_published", true)
+      .limit(1)
+      .maybeSingle(),
+    supabaseAdmin
+      .from("open_source_tools")
+      .select("slug, name, description, url, logo_url, github_stars, license, github_last_commit")
+      .eq("category", tool.category)
+      .eq("structured_content_status", "success")
+      .or("status.eq.approved,status.eq.APPROVED")
+      .ilike("url", "%github.com%")
+      .neq("slug", tool.slug)
+      .order("github_stars", { ascending: false, nullsFirst: false })
+      .limit(10),
+    supabaseAdmin
+      .from("open_source_tools")
+      .select("slug, name, url, logo_url")
+      .or("status.eq.approved,status.eq.APPROVED")
+      .neq("slug", tool.slug)
+      .order("github_stars", { ascending: false, nullsFirst: false })
+      .limit(24),
+  ]);
 
   type RelatedComparison = {
     slug: string;
@@ -460,58 +453,19 @@ export default async function ToolSlugPage({ params }: ToolPageProps) {
     }))
     .slice(0, 6);
 
-  // Alternatives pages (find which commercial SaaS this tool replaces)
-  const { data: allAlts } = await supabaseAdmin
-    .from("alternatives")
-    .select("saas_slug, saas_name, content")
-    .or("status.eq.approved,status.eq.published");
-
-  const matchingAlternatives = (allAlts ?? [])
-    .filter((alt: any) => {
-      if (!isValidSlug(alt?.saas_slug)) return false;
-      const list = alt?.content?.alternatives;
-      if (!Array.isArray(list)) return false;
-      return list.some(
-        (item: any) =>
-          String(item?.slug || "").toLowerCase() === params.slug.toLowerCase() ||
-          String(item?.name || "").toLowerCase() === tool.name.toLowerCase()
-      );
-    })
-    .map((alt: any) => ({
-      saas_slug: String(alt.saas_slug),
-      saas_name: String(alt.saas_name),
+  const slugLower = params.slug.toLowerCase();
+  const toolNameLower = tool.name.toLowerCase();
+  const matchingAlternatives = altIndex
+    .filter(
+      (alt) =>
+        isValidSlug(alt.saas_slug) &&
+        (alt.toolSlugs.includes(slugLower) || alt.toolNames.includes(toolNameLower))
+    )
+    .map((alt) => ({
+      saas_slug: alt.saas_slug,
+      saas_name: alt.saas_name,
     }))
     .slice(0, 3);
-
-  // Check if this tool is featured in an Article Museum deep dive
-  const { data: featuredArticle } = await supabaseAdmin
-    .from("articles")
-    .select("slug, title, mystery_intro, read_time")
-    .or(`tool_name.ilike.%${tool.name}%,slug.ilike.%${params.slug}%`)
-    .eq("is_published", true)
-    .limit(1)
-    .maybeSingle();
-
-  // Same-category open-source alternatives
-  const { data: categoryToolsCandidates } = await supabaseAdmin
-    .from("open_source_tools")
-    .select("slug, name, description, url, logo_url, github_stars, license, github_last_commit")
-    .eq("category", tool.category)
-    .eq("structured_content_status", "success")
-    .or("status.eq.approved,status.eq.APPROVED")
-    .ilike("url", "%github.com%")
-    .neq("slug", tool.slug)
-    .order("github_stars", { ascending: false, nullsFirst: false })
-    .limit(10);
-
-  // Featured projects icon grid for the sticky right rail
-  const { data: featuredSidebarRows } = await supabaseAdmin
-    .from("open_source_tools")
-    .select("slug, name, url, logo_url")
-    .or("status.eq.approved,status.eq.APPROVED")
-    .neq("slug", tool.slug)
-    .order("github_stars", { ascending: false, nullsFirst: false })
-    .limit(24);
 
   const featuredSidebarTools = dedupeToolRowsBySlug(featuredSidebarRows ?? [])
     .filter((row: any) => isValidSlug(row?.slug))
@@ -574,21 +528,16 @@ export default async function ToolSlugPage({ params }: ToolPageProps) {
     extractGithubUrl(tool.description) ??
     (tool.ai_content ? extractGithubUrl(tool.ai_content) : null);
   const githubRepoRef = githubUrl ? extractGithubOwnerRepo(githubUrl) : null;
-  const githubStats = githubUrl ? await fetchGithubStats(githubUrl) : null;
   const hasDockerSupport = Boolean(
     deploymentInfo?.docker ||
     deploymentInfo?.docker_compose ||
     tool.description.toLowerCase().includes("docker")
   );
 
-  const starsCount = (githubStats?.stars && githubStats.stars > 0)
-    ? githubStats.stars
-    : (tool.github_stars && tool.github_stars > 0 ? tool.github_stars : null);
-  const forksCount = (githubStats?.forks && githubStats.forks > 0)
-    ? githubStats.forks
-    : (tool.github_forks && tool.github_forks > 0 ? tool.github_forks : null);
-  const displayLanguage = githubStats?.language ?? tool.language;
-  const displayLicense = githubStats?.license ?? dbLicense ?? tool.license;
+  const starsCount = tool.github_stars && tool.github_stars > 0 ? tool.github_stars : null;
+  const forksCount = tool.github_forks && tool.github_forks > 0 ? tool.github_forks : null;
+  const displayLanguage = tool.language;
+  const displayLicense = dbLicense ?? tool.license;
 
   function fmtMonthYear(iso: string | null): string | null {
     if (!iso) return null;
@@ -1160,6 +1109,36 @@ export default async function ToolSlugPage({ params }: ToolPageProps) {
           </section>
         );
       })()}
+
+      {/* ── Contextual Buyer Guides (Internal Linking) ── */}
+      {matchingBestGuides.length > 0 && (
+        <section className="border-t border-white/10 pt-6 space-y-3">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45">
+            Related Buyer Guides
+          </p>
+          <div className="divide-y divide-white/[0.08]">
+            {matchingBestGuides.map((guide) => (
+              <Link
+                key={guide.slug}
+                href={guide.href}
+                className="group flex flex-col gap-1 py-3 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <span className="text-sm font-semibold text-[#eceef2] transition-colors group-hover:text-sky-300">
+                    {guide.title}
+                  </span>
+                  <p className="mt-0.5 text-xs text-white/55 line-clamp-1">
+                    {guide.summary}
+                  </p>
+                </div>
+                <span className="shrink-0 text-xs font-medium text-sky-300/90 group-hover:translate-x-0.5 transition-transform">
+                  Read guide →
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ── Single Clean Bottom Discovery Section: Similar Open-Source Projects ── */}
       {(categoryTools.length > 0 || relatedVs.length > 0) && (

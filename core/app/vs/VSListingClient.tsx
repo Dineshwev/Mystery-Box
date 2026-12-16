@@ -1,7 +1,10 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import PaginationBar from "@/components/ui/PaginationBar";
+
+const COMPARISONS_PER_PAGE = 18;
 
 type Comparison = {
   id: string;
@@ -46,6 +49,11 @@ type SortOption = "latest" | "oldest" | "az";
 export default function VSListingClient({ comparisons }: VSListingClientProps) {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("latest");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, sortBy]);
 
   const filteredAndSorted = useMemo(() => {
     let result = comparisons;
@@ -74,6 +82,11 @@ export default function VSListingClient({ comparisons }: VSListingClientProps) {
 
     return result;
   }, [comparisons, search, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / COMPARISONS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * COMPARISONS_PER_PAGE;
+  const paginatedComparisons = filteredAndSorted.slice(startIndex, startIndex + COMPARISONS_PER_PAGE);
 
   return (
     <div className="space-y-8">
@@ -144,17 +157,26 @@ export default function VSListingClient({ comparisons }: VSListingClientProps) {
         </div>
       </div>
 
-      <p className="text-sm text-white/40">
-        {filteredAndSorted.length} comparisons
-      </p>
+      <div className="flex items-center justify-between text-sm text-white/40">
+        <p>
+          Showing {filteredAndSorted.length === 0 ? 0 : startIndex + 1}–
+          {Math.min(startIndex + COMPARISONS_PER_PAGE, filteredAndSorted.length)} of {filteredAndSorted.length} comparisons
+        </p>
+        {totalPages > 1 && (
+          <span className="text-xs">
+            Page {safePage} of {totalPages}
+          </span>
+        )}
+      </div>
 
       {filteredAndSorted.length === 0 ? (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center">
           <p className="text-white/50">No comparisons found matching your search.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredAndSorted.map((c) => (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {paginatedComparisons.map((c) => (
             <Link
               key={c.id}
               href={`/vs/${c.slug}`}
@@ -185,7 +207,15 @@ export default function VSListingClient({ comparisons }: VSListingClientProps) {
                 </span>
               </div>
             </Link>
-          ))}
+            ))}
+          </div>
+
+          <PaginationBar
+            currentPage={safePage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            ariaLabel="Comparisons pagination"
+          />
         </div>
       )}
     </div>

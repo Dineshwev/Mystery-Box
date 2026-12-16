@@ -5,7 +5,8 @@ import { isValidSlug } from "@/lib/seo/metadata-text";
 import type { Metadata } from "next";
 import HomeDesktopLanding, { type Tool } from "@/components/home/HomeDesktopLanding";
 
-export const revalidate = 3600;
+// Public homepage data changes infrequently; refresh daily via ISR.
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = getSiteUrl();

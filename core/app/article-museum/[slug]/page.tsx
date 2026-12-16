@@ -30,7 +30,7 @@ function buildArticleOgImage(article: Article, title: string, description: strin
   return `${siteUrl}/api/og?title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(description.slice(0, 110))}&badge=${encodeURIComponent("DEEP DIVE")}&category=${encodeURIComponent(article.tool_name || "Open Source")}`;
 }
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 async function getArticleBySlug(slug: string): Promise<Article | null> {
   const supabase = getAdmin();

@@ -8,8 +8,8 @@ import { getAllCategorySlugs } from "@/lib/categories";
 
 const siteUrl = getSiteUrl();
 
-// Revalidate sitemap hourly so Googlebot gets fast cached responses.
-export const revalidate = 3600;
+// Revalidate sitemap daily so crawlers get fast cached responses.
+export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [

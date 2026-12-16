@@ -16,7 +16,8 @@ import {
 } from "@/lib/tool-visuals";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
+export const dynamicParams = false;
 const siteUrl = getSiteUrl();
 
 function stripMarkdown(text: string): string {

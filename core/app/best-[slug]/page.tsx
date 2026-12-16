@@ -7,7 +7,8 @@ import { getIndustryPagePath } from "@/lib/industry-url";
 import { getSiteUrl } from "@/lib/site-url";
 import { cleanSeoDescription, cleanSeoTitle } from "@/lib/seo/metadata-text";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
+export const dynamicParams = false;
 const siteUrl = getSiteUrl();
 
 export async function generateStaticParams() {

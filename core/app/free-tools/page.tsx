@@ -2,8 +2,7 @@ import { getSiteUrl } from "@/lib/site-url";
 import type { Metadata } from "next";
 import slugify from "slugify";
 import FreeToolsPageClient from "./FreeToolsPageClient";
-import { getAdmin } from "@/lib/backend_lib/supabase-server";
-import { dedupeToolRowsBySlug } from "@/lib/tool-records";
+import { getApprovedToolsCatalog } from "@/lib/cached-catalog";
 import { isValidSlug } from "@/lib/seo/metadata-text";
 import type { ScrapedTool, ToolCategory } from "@/lib/types/scraped-tools.types";
 
@@ -11,7 +10,8 @@ import { getApprovedSuccessToolCount } from "@/lib/tool-count";
 
 const pagePath = "/free-tools";
 
-export const revalidate = 3600;
+// The directory is build/data driven and refreshes daily via ISR + Data Cache.
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = getSiteUrl();
@@ -92,28 +92,12 @@ function mapOpenSourceTool(row: any): ScrapedTool {
 }
 
 export default async function FreeToolsPage() {
-  const supabase = getAdmin();
-  const { data, error } = await supabase
-    .from("open_source_tools")
-    .select(
-      "id, slug, name, description, logo_url, url, category, github_stars, language, license, pricing_info, deployment_info, status, created_at"
-    )
-    .eq("status", "approved")
-    .order("github_stars", { ascending: false, nullsFirst: false });
-
-  if (error) {
-    console.error("Supabase error in FreeToolsPage:", JSON.stringify(error));
-  }
-
-  const uniqueRows = error || !Array.isArray(data) ? [] : dedupeToolRowsBySlug(data);
+  const uniqueRows = await getApprovedToolsCatalog();
   const initialTools = uniqueRows
     .map(mapOpenSourceTool)
     .filter((tool) => isValidSlug(tool.slug));
 
-  const uniqueCategoryRows = dedupeToolRowsBySlug(
-    (Array.isArray(data) ? data : []).filter((row: any) => String(row?.status).toLowerCase() === "approved")
-  );
-  const rawCounts = uniqueCategoryRows.reduce<Record<string, number>>((acc, r: any) => {
+  const rawCounts = uniqueRows.reduce<Record<string, number>>((acc, r) => {
     const key = String(r?.category || "").trim();
     if (!key) return acc;
     acc[key] = (acc[key] || 0) + 1;

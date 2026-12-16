@@ -11,8 +11,10 @@ import { cleanToolMarkdownContent } from "@/lib/clean-tool-content";
 import QuickVerdictCard from "@/components/vs/QuickVerdictCard";
 import { formatCommitFreshness, getToolLogoSrc, isHttpUrl } from "@/lib/tool-visuals";
 import { formatLicense } from "@/lib/utils/license";
+import { findMatchingBestGuides } from "@/lib/best-guides";
 
-export const revalidate = 3600;
+// Published comparisons are stable; refresh daily via ISR.
+export const revalidate = 86400;
 const siteUrl = getSiteUrl();
 
 type ComparisonPageProps = {
@@ -650,6 +652,11 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
   const toolA = comparison.tool_a?.trim() || "Tool A";
   const toolB = comparison.tool_b?.trim() || "Tool B";
   const verdictSnippet = getSearchDescription(comparison);
+  const matchingBestGuides = findMatchingBestGuides({
+    toolNames: [toolA, toolB],
+    text: `${comparison.slug.replace(/-/g, " ")} ${verdictSnippet}`,
+    limit: 2,
+  });
 
   const supabase = getAdmin();
   const [relatedVsRes, relatedArtsRes] = await Promise.all([
@@ -1452,9 +1459,38 @@ export default async function ComparisonPage({ params }: ComparisonPageProps) {
         </div>
       </section>
 
-      {/* ── Flat Related Comparisons & Alternatives ── */}
-      {(relatedComparisons.length > 0 || toolLinks.length > 0) && (
+      {/* ── Flat Related Comparisons, Buyer Guides & Alternatives ── */}
+      {(relatedComparisons.length > 0 || toolLinks.length > 0 || matchingBestGuides.length > 0) && (
         <section className="space-y-5 border-t border-white/10 pt-6">
+          {matchingBestGuides.length > 0 && (
+            <div className="space-y-2.5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45">
+                Related Buyer Guides
+              </p>
+              <div className="divide-y divide-white/[0.08]">
+                {matchingBestGuides.map((guide) => (
+                  <Link
+                    key={guide.slug}
+                    href={guide.href}
+                    className="group flex flex-col gap-1 py-2.5 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <span className="text-sm font-semibold text-[#eceef2] transition-colors group-hover:text-sky-300">
+                        {guide.title}
+                      </span>
+                      <p className="mt-0.5 text-xs text-white/55 line-clamp-1">
+                        {guide.summary}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-xs font-medium text-sky-300/90 group-hover:translate-x-0.5 transition-transform">
+                      Read guide →
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
           {relatedComparisons.length > 0 && (
             <div className="space-y-2.5">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45">

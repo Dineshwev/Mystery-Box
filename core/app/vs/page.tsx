@@ -7,7 +7,7 @@ import { getSaasLogoSrc, getToolLogoSrc } from "@/lib/tool-visuals";
 import { VERIFIED_SAAS_PRICING } from "@/lib/pricing-data";
 import VSListingClient from "./VSListingClient";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {

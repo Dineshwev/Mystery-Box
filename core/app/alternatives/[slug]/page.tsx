@@ -11,7 +11,7 @@ import { VERIFIED_SAAS_PRICING, type SaasPricingModel } from "@/lib/pricing-data
 import { formatCommitFreshness, formatCompactStars, getSaasLogoSrc, getToolLogoSrc, getToolScreenshotSrc, isHttpUrl } from "@/lib/tool-visuals";
 import { formatLicense } from "@/lib/utils/license";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 const siteUrl = getSiteUrl();
 
 type AlternativePageProps = {

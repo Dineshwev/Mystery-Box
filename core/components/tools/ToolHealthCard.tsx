@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Activity, ShieldCheck, Server, Users, AlertTriangle } from "lucide-react";
 import { formatLicense } from "@/lib/utils/license";
 import AnimatedBar from "@/components/ui/AnimatedBar";
@@ -171,6 +172,18 @@ export default function ToolHealthCard({
             </div>
           );
         })}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3 text-xs text-white/50">
+        <span>
+          Weighted from GitHub adoption (30%), commit freshness (30%), self-hosting (20%), and license (20%).
+        </span>
+        <Link
+          href="/about#readiness-score"
+          className="font-medium text-sky-300/90 transition hover:text-sky-200"
+        >
+          How this score is calculated →
+        </Link>
       </div>
     </section>
   );

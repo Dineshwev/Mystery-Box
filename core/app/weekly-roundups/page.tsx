@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 };
 
 // Revalidate weekly roundups hourly via ISR
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 async function getWeeklyRoundups(): Promise<WeeklyRoundupRow[]> {
   const supabase = getAdmin();

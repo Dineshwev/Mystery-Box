@@ -195,6 +195,73 @@ export default function AboutPage() {
             </p>
           </div>
         </div>
+
+        <div id="readiness-score" className="scroll-mt-24 mt-8 border-t border-white/[0.08] pt-6">
+          <h3 className="font-display text-lg font-semibold text-[#eceef2]">
+            Open-Source Readiness Score Formula
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-[#c2c6d0]">
+            Every tool profile shows a 0–100 Readiness Score computed deterministically from four weighted signals—no manual overrides or paid boosts:
+          </p>
+
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full border-collapse text-left text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-white/15 text-[#eceef2]">
+                  <th className="py-2.5 pr-4 font-semibold">Signal</th>
+                  <th className="py-2.5 pr-4 font-semibold">Weight</th>
+                  <th className="py-2.5 font-semibold">How It Is Scored</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.08] text-[#c2c6d0]">
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-[#eceef2]">Community Adoption</td>
+                  <td className="py-2.5 pr-4 font-mono">30%</td>
+                  <td className="py-2.5">GitHub star &amp; fork tiers: 25k+ stars (98), 10k+ (90), 3k+ (80), 1k+ (70), 250+ stars or 50+ forks (58), under 250 (45), unverified (35).</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-[#eceef2]">Maintenance Freshness</td>
+                  <td className="py-2.5 pr-4 font-mono">30%</td>
+                  <td className="py-2.5">Days since last commit: &le;30 days (96), &le;90 days (84), &le;180 days (68), &le;365 days (48), &gt;1 year (25), archived repository (15).</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-[#eceef2]">Self-Host Readiness</td>
+                  <td className="py-2.5 pr-4 font-mono">20%</td>
+                  <td className="py-2.5">Official Docker / Compose support (95), self-hostable binary or source build (80), manual or cloud-only setup (45).</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-[#eceef2]">License Freedom</td>
+                  <td className="py-2.5 pr-4 font-mono">20%</td>
+                  <td className="py-2.5">Permissive OSI licenses such as MIT, Apache-2.0, BSD (96), Copyleft OSS such as GPL/AGPL/MPL (82), Source-Available such as BSL/SSPL/ELv2 (58), unverified (45).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p className="mt-4 text-xs leading-relaxed text-white/60">
+            Score tiers: <strong className="font-medium text-emerald-300">82–100 Production Ready</strong> · <strong className="font-medium text-cyan-200">65–81 Solid Choice</strong> · <strong className="font-medium text-amber-300">Under 65 Evaluate Carefully</strong> · Repositories archived on GitHub are flagged <strong className="font-medium text-rose-300">Archived</strong> regardless of past star count.
+          </p>
+        </div>
+
+        <div id="corrections" className="scroll-mt-24 mt-6 border-t border-white/[0.08] pt-6">
+          <h3 className="font-display text-lg font-semibold text-[#eceef2]">
+            Verification Dates &amp; Error Corrections
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-[#c2c6d0]">
+            Tool pages show the exact date GitHub metadata (stars, forks, license, and latest commit) was last synced. Every listing links directly to the project&apos;s public source repository so you can verify license files and release history yourself.
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-[#c2c6d0]">
+            Spot an outdated license, archived fork, or inaccurate trade-off? Send the page URL and source link via our{" "}
+            <Link href="/contact" className="text-sky-300 underline decoration-sky-300/40 underline-offset-4 hover:text-sky-200">
+              contact page
+            </Link>{" "}
+            or email{" "}
+            <a href="mailto:dineshwev.tcr@gmail.com" className="text-sky-300 underline decoration-sky-300/40 underline-offset-4 hover:text-sky-200">
+              dineshwev.tcr@gmail.com
+            </a>
+            —verified corrections are applied directly to the listing.
+          </p>
+        </div>
       </section>
 
       <section className="border-t border-white/10 pt-6">

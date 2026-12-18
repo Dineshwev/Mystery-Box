@@ -86,6 +86,7 @@ export const TOOL_SCREENSHOT_MAP: Record<string, string> = {
   "listmonk": "/screenshots/listmonk.png",
   "litellm": "/screenshots/litellm.png",
   "localai": "/screenshots/localai.png",
+  "logbrew": "/screenshots/logbrew.png",
   "logseq": "/screenshots/logseq.png",
   "matomo": "/screenshots/matomo.png",
   "mattermost": "/screenshots/mattermost.png",
